@@ -15,6 +15,7 @@ import { Select } from '@/ui/Select';
 import { Tip } from '@/ui/Tip';
 import { pickImage } from '@/ui/files';
 import { pickScreenColor } from '@/ui/eyedropper';
+import { BgLibrary } from './BgLibrary';
 
 
 const COLOR_HINTS: Record<string, string> = {
@@ -119,7 +120,8 @@ export function LayoutTab({ doc }: { doc: EmailDoc }) {
         )}
         {g.mode === 'image' && (
           <div style={{ marginTop: 12 }}>
-            <ImageDrop value={g.image} name={g.imageName} title="Загрузить картинку-паттерн"
+            <BgLibrary value={g.image} onPick={setBg} />
+            <ImageDrop value={g.image} name={g.imageName} title="Или своя картинка"
               hint="Целиком, 600 px по ширине — как слой [background] в Figma"
               onImage={(image, imageName) => setBg({ image, imageName })} onClear={() => setBg({ image: '', imageName: '' })} />
             <div style={{ margin: '12px 0' }}>
