@@ -154,3 +154,10 @@ test('оффер — не рыба: абзацы по умолчанию у эт
   expect(originOf(offer)).toBe('tz');
   expect(derivedNotes([offer])).toEqual([]);
 });
+
+test('новые лиги из Figma узнаются по названию', async () => {
+  const { findLeague } = await import('./build');
+  expect(findLeague('DFB-Pokal')?.id).toBe('dfb-pokal');
+  expect(findLeague('Кубок Германии')?.id).toBe('dfb-pokal');
+  expect(findLeague('Copa Sudamericana')?.id).toBe('conmebol-sudamericana');
+});

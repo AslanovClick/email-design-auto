@@ -15,7 +15,7 @@ export function createBlock(type: BlockType, v = 0, over: BlockData = {}): Block
     });
   }
   if (type === 'inner') Object.assign(data, { teamsOn: true, team1Logo: ASSET('teams/liverpool.png'), team2Logo: ASSET('teams/arsenal.png') });
-  if (type === 'recodds') Object.assign(data, { team1Logo: ASSET('teams/bayern-munich.png'), team2Logo: ASSET('teams/juventus.png') });
+  if (type === 'recodds') Object.assign(data, { team1Logo: ASSET('teams/bayern-munich.png'), team2Logo: ASSET('teams/juventus.png'), leagueLogo: ASSET('leagues/fifa-2026.png'), leagueLogoLight: ASSET('leagues/fifa-2026-dark.png') });
   if (type === 'league') Object.assign(data, { leagueLogo: ASSET('leagues/ligue-1.png'), leagueLogoLight: ASSET('leagues/ligue-1-dark.png') });
   Object.assign(data, over);
   return { id: newId(), type, v, data, style: {} };

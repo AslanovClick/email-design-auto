@@ -67,6 +67,8 @@ export function renderSeparator(b: Block) {
     '<i class="dot"></i>',
     `<i class="ln"></i>${dia}<i class="ln"></i>`,
     '<i class="hook l"></i><i class="bar"></i><i class="hook r"></i>',
+    '<i class="ln thin"></i><i class="dots"></i><i class="ln thin"></i>',
+    '<i class="ln"></i><i class="medal"></i><i class="ln"></i>',
   ][k] ?? '<i class="glow"></i>';
   return `<div class="e-sp s${k}" data-plan="img" data-plan-name="sep">${inner}</div>`;
 }

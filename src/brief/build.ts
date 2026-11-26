@@ -58,6 +58,7 @@ const LEAGUE_ALIASES: [string, string][] = [
   ['carabaocup', 'carabao-cup'], ['eflcup', 'carabao-cup'], ['кубоканглийскойлиги', 'carabao-cup'], ['facup', 'fa-cup'],
   ['bundesliga', 'bundesliga'], ['бундеслига', 'bundesliga'], ['seriea', 'serie-a'], ['серияа', 'serie-a'],
   ['ligue1', 'ligue-1'], ['лига1', 'ligue-1'], ['primeiraliga', 'primeira-liga'], ['copadelrey', 'copa-del-rey'],
+  ['dfbpokal', 'dfb-pokal'], ['кубокгермании', 'dfb-pokal'], ['sudamericana', 'conmebol-sudamericana'], ['южноамериканскийкубок', 'conmebol-sudamericana'],
   ['coppaitalia', 'coppa-italia'], ['coupedefrance', 'coupe-de-france'], ['libertadores', 'conmebol-libertadores'],
   ['clubworldcup', 'fifa-world-2025'], ['worldcup', 'fifa-2026'], ['чемпионатмира', 'fifa-2026'],
 ];

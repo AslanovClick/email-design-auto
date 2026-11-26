@@ -171,6 +171,8 @@ export const EMAIL_CSS = `
 .em .e-cta.k11 { height: 80px; background: linear-gradient(90deg, var(--btn-top), var(--btn-bot)); -webkit-mask: url('/assets/shapes/btn-slant.svg') center / 100% 100% no-repeat; mask: url('/assets/shapes/btn-slant.svg') center / 100% 100% no-repeat; border-radius: 0; }
 .em .e-cta.k12 { background: linear-gradient(180deg, var(--btn-top), var(--btn-bot)); border: 1px solid var(--btn-hi); border-radius: 26px 6px 26px 6px; }
 .em .e-cta.k13 { background: linear-gradient(118deg, var(--btn-top), var(--btn-bot)); border-radius: var(--btn-rad, 26px); box-shadow: 0 6px 0 var(--btn-hi); }
+.em .e-cta.k14 { height: 75px; border: 4px solid #fff; border-radius: var(--btn-rad, 100px); overflow: hidden; }
+.em .e-cta.k14::before { content: ""; position: absolute; inset: 0; background: url('/assets/shapes/btn-texture.png') center / cover; opacity: .2; }
 
 /* разделители ([block] Separate) */
 .em .e-sp { display: flex; align-items: center; justify-content: center; height: 40px; margin: 6px 0; }
@@ -193,6 +195,11 @@ export const EMAIL_CSS = `
 .em .e-sp .hook { width: 18px; height: 22px; border: 5px solid var(--acc); }
 .em .e-sp .hook.l { border-right: 0; border-radius: 18px 0 0 18px; margin-right: -4px; }
 .em .e-sp .hook.r { border-left: 0; border-radius: 0 18px 18px 0; margin-left: -4px; }
+.em .e-sp .ln.thin { width: 100px; height: 1px; background: color-mix(in srgb, var(--txt) 45%, transparent); }
+.em .e-sp .dots { width: 74px; height: 3px; margin: 0 10px; background: radial-gradient(circle, var(--acc) 1.3px, transparent 1.7px) 0 50% / 8px 3px repeat-x; }
+.em .e-sp.s8 .ln { width: 180px; height: 2px; box-shadow: 0 0 6px var(--acc); }
+.em .e-sp .medal { width: 30px; height: 30px; margin: 0 8px; border-radius: 50%; border: 2px solid var(--acc); box-shadow: 0 0 12px var(--acc), inset 0 0 6px var(--acc);
+  background: radial-gradient(circle, var(--acc) 0 3px, transparent 3.5px 6px, var(--acc) 6.5px 7.5px, transparent 8px), color-mix(in srgb, var(--acc) 22%, #000); }
 
 /* текст ([text] Body Text) */
 .em .e-tx { width: 500px; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; color: var(--txt); font-family: var(--font); }
@@ -227,6 +234,16 @@ export const EMAIL_CSS = `
 .em .rc-corners::before { left: 0; top: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .em .rc-corners::after { right: 0; bottom: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .em .e-rc.r6 { background: var(--card); z-index: 1; }
+/* «С логотипом лиги»: подложка с вырезом сверху, по краю выреза — линия акцента, логотип лиги в вырезе */
+.em .e-rc.r7 { min-height: 156px; justify-content: flex-start; gap: 10px; padding: 0 24px 21px; }
+.em .e-rc.r7::before, .em .e-rc.r7::after { content: ""; position: absolute; inset: 26px 0 0 0; }
+.em .e-rc.r7::before { background: var(--card); -webkit-mask: url('/assets/shapes/rec-notch-fill.svg') center / 100% 100% no-repeat; mask: url('/assets/shapes/rec-notch-fill.svg') center / 100% 100% no-repeat; }
+.em .e-rc.r7::after { background: linear-gradient(90deg, transparent, var(--acc), transparent); -webkit-mask: url('/assets/shapes/rec-notch-line.svg') center / 100% 100% no-repeat; mask: url('/assets/shapes/rec-notch-line.svg') center / 100% 100% no-repeat; }
+.em .e-rc.r7 > * { position: relative; z-index: 1; }
+.em .e-rc.r7 .pk { font-size: 16px; }
+.em .e-rc.r7 .cf { font-size: 24px; text-transform: uppercase; }
+.em .e-rc.r7 .lg { height: 46px; width: auto; max-width: 80px; object-fit: contain; margin-bottom: 4px; }
+.em .e-rc.r7:not(:has(.lg)) { padding-top: 40px; }
 
 /* лига ([text] Soccer league) */
 .em .e-lgb { display: flex; flex-direction: column; gap: 16px; color: var(--txt); font-family: var(--font); }

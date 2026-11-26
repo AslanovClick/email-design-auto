@@ -99,6 +99,8 @@ export const LEAGUE_PRESETS: ImagePreset[] = [
   league('coppa-italia', 'Coppa Italia'),
   league('coupe-de-france', 'Coupe de France', false),
   league('conmebol-libertadores', 'CONMEBOL Libertadores'),
+  league('conmebol-sudamericana', 'CONMEBOL Sudamericana'),
+  league('dfb-pokal', 'DFB Pokal'),
   league('fifa-2026', 'FIFA World Cup 2026'),
   league('fifa-world-2025', 'FIFA Club World Cup 2025'),
   league('fifa-qualifying-caf', 'FIFA Qualifying · CAF'),

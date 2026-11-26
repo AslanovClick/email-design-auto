@@ -39,7 +39,7 @@ export const CATALOG: CatalogItem[] = [
       'В рамке', 'Лепесток', 'Две ставки крупно', 'Крупные кэфы', 'С иконкой', 'Таблица'] },
   // [odds] Recomended Odds
   { type: 'recodds', name: 'Рекомендуем', group: 'Спорт',
-    variants: ['Боковые полосы', 'Пилюля', 'Толстая рамка', 'Боковые линии', 'Шестигранник', 'Линия сверху', 'Уголки'] },
+    variants: ['Боковые полосы', 'Пилюля', 'Толстая рамка', 'Боковые линии', 'Шестигранник', 'Линия сверху', 'Уголки', 'С логотипом лиги'] },
   // [text] Multibet
   { type: 'multibet', name: 'Экспресс', group: 'Спорт', variants: ['Список по видам спорта', 'С картинкой'] },
   // [text] Soccer league
@@ -49,10 +49,10 @@ export const CATALOG: CatalogItem[] = [
   // [cta_button] Button
   { type: 'cta', name: 'Кнопка', group: 'Элементы',
     variants: ['Глянцевая', 'С ушками', 'Трапеция', 'Лента', 'С рамкой', 'Шестигранник', 'Боковые акценты',
-      'Яркая', 'Восьмигранник', 'Капсула с бликом', 'Стрелка', 'Наклонная', 'Асимметричная', 'С тенью'] },
+      'Яркая', 'Восьмигранник', 'Капсула с бликом', 'Стрелка', 'Наклонная', 'Асимметричная', 'С тенью', 'С фактурой'] },
   // [block] Separate
   { type: 'separator', name: 'Разделитель', group: 'Элементы',
-    variants: ['Свечение', 'Полоса', 'Пики с ромбом', 'Орнамент', 'Точка', 'Линия с ромбом', 'Скобка'] },
+    variants: ['Свечение', 'Полоса', 'Пики с ромбом', 'Орнамент', 'Точка', 'Линия с ромбом', 'Скобка', 'Пунктир', 'Медальон'] },
 ];
 
 export const GROUPS: CatalogGroup[] = ['Структура', 'Контент', 'Спорт', 'Текст', 'Элементы'];
@@ -70,7 +70,7 @@ const VARIANT_FIELDS: Partial<Record<BlockType, string[][]>> = {
   ],
   recodds: [
     ['pick', 'coef'], ['pick', 'coef'], ['pick', 'coef'], ['pick', 'coef', 'suffix'],
-    ['pick', 'coef'], ['pick', 'coef'], ['pick', 'coef', 'suffix'],
+    ['pick', 'coef'], ['pick', 'coef', 'suffix'], ['pick', 'coef', 'suffix'], ['pick', 'coef', 'league'],
   ],
   league: [['league', 'date', 'title', 'sub', 'text', 'cta', 'link'], ['league', 'title', 'text', 'cta', 'link']],
   multibet: [['sports'], ['image', 'alt', 'sports']],
@@ -182,6 +182,7 @@ export const FIELDS: Record<BlockType, FieldDef[]> = {
     { key: 'pick', label: 'Ставка', kind: 'text', def: 'Рекомендуем ставку: ТБ 4.5 + обе забьют' },
     { key: 'coef', label: 'Коэффициент', kind: 'text', def: '7.77' },
     { key: 'suffix', label: 'Подпись снизу', kind: 'text', def: 'в линии {{brand}}' },
+    { key: 'league', label: 'Лига (логотип над рамкой)', kind: 'league', def: 'FIFA World Cup 2026' },
   ],
   multibet: [
     { key: 'image', label: 'Картинка', kind: 'image', def: '' },
@@ -248,8 +249,8 @@ export const PATTERN_NAMES: Record<PatternName, string> = {
 };
 
 /** Скругление кнопок по умолчанию — своё у каждого варианта. Общее скругление макета применяется к ним через theme.btnRadius. */
-export const BTN_RADIUS_BY_VARIANT = [50, 50, 0, 0, 50, 0, 16, 24, 0, 56, 0, 0, 26, 26];
+export const BTN_RADIUS_BY_VARIANT = [50, 50, 0, 0, 50, 0, 16, 24, 0, 56, 0, 0, 26, 26, 100];
 export const BTN_RADIUS = 12;
 /** Варианты кнопок, у которых скругление меняется. Остальные — фигуры (трапеция, лента, стрелка…) или с асимметрией из Figma. */
-export const BTN_ROUNDABLE = [0, 1, 4, 6, 7, 9, 13];
+export const BTN_ROUNDABLE = [0, 1, 4, 6, 7, 9, 13, 14];
 export const btnRoundable = (kind: number) => BTN_ROUNDABLE.includes(kind);

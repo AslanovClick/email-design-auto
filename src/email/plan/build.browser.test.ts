@@ -86,3 +86,18 @@ test('top win из ТЗ: строка под оффером, характери�
   expect(html).toMatch(/<[^>]+(?:color|style)[^>]*>lex\*\*\*</);
   await writeOut('top-win', doc, b, html);
 });
+
+test('новые варианты из Figma: кнопка с фактурой, «Рекомендуем» с логотипом лиги, разделители — html_gen без мусора', async () => {
+  const doc = createEmail('20bet', 'blank');
+  doc.blocks.splice(1, 0,
+    createBlock('cta', 14, { text: 'Play Now' }),
+    createBlock('recodds', 7, { pick: 'Фора Bayern (0)', coef: 'XXX' }),
+    createBlock('separator', 7),
+    createBlock('separator', 8));
+  const b = await buildMail(doc);
+  const html = await runHtmlGen(htmlGen, b.payload);
+  for (const bad of ['href="#"', 'href=""', 'undefined', 'NaN', '#shot', '[object']) expect(html).not.toContain(bad);
+  for (const url of Object.values(b.urls)) expect(html).toContain(url);
+  await writeOut('figma-variants', doc, b, html);
+  expect(html.replace(/<[^>]+>/g, '|')).toMatch(/Фора Bayern \(0\)/);
+});

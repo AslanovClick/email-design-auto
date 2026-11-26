@@ -19,11 +19,13 @@ const innerBtn = (d: BlockData, def: number, small = false) =>
 export function renderRecodds(b: Block, doc: EmailDoc) {
   const d = b.data;
   // два вида текста: «ставка + крупный кэф» и «ставка + с коэффициентом X + подпись»
-  const inline = [3, 5, 6].includes(b.v);
+  const inline = [3, 5, 6, 7].includes(b.v);
   const body = inline
-    ? `<p class="pk">${esc(d.pick)}</p><p class="cf">с коэффициентом <span>${esc(d.coef)}</span></p>${b.v !== 5 && d.suffix ? `<p class="pk">${brand(d.suffix, doc)}</p>` : ''}`
+    ? `<p class="pk">${esc(d.pick)}</p><p class="cf">с коэффициентом <span>${esc(d.coef)}</span></p>${b.v !== 7 && d.suffix ? `<p class="pk">${brand(d.suffix, doc)}</p>` : ''}`
     : `<p class="pk">${esc(d.pick)}</p><p class="big">${esc(d.coef)}</p>`;
-  const card = `<div class="e-rc r${b.v} e-frame">${body}</div>`;
+  // «С логотипом лиги»: логотип в вырезе над рамкой
+  const logo = b.v === 7 && d.leagueLogo ? `<img class="lg" src="${esc(d.leagueLogo)}" alt="${esc(d.league)}">` : '';
+  const card = `<div class="e-rc r${b.v} e-frame">${logo}${body}</div>`;
   // «Уголки»: треугольники акцента выглядывают из-под карточки по диагонали
   return `<div class="e-pad">${b.v === 6 ? `<div class="rc-corners">${card}</div>` : card}</div>`;
 }
