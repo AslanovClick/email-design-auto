@@ -1,11 +1,13 @@
 import * as Tooltip from '@radix-ui/react-tooltip';
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { EMAIL_CSS } from '@/email/emailCss';
-import { EditorPage } from '@/editor/EditorPage';
 import { HomePage } from '@/home/HomePage';
 import { Toast } from '@/ui/Toast';
+
+// редактор — отдельным чанком: главная открывается быстрее, основной бандл не растёт с каталогом блоков
+const EditorPage = lazy(() => import('@/editor/EditorPage').then((m) => ({ default: m.EditorPage })));
 import '@/styles/app.css';
 
 // CSS письма нужен и в интерфейсе — для миниатюр в библиотеке и инспекторе
@@ -19,7 +21,7 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/email/:id" element={<EditorPage />} />
+          <Route path="/email/:id" element={<Suspense fallback={null}><EditorPage /></Suspense>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

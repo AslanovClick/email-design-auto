@@ -5,7 +5,7 @@
 import { FISH_GREETING, FISH_TEXT } from './fish';
 import { itemsValue } from './items';
 import type { Item } from './items';
-import { ASSET } from './presets';
+import { ASSET, LEAGUE_PRESETS } from './presets';
 import type { BlockData, Template } from './types';
 
 const T = (f: string) => ASSET(`samples/tpl/${f}`);
@@ -19,7 +19,15 @@ const btn = (text: string, caps = true): BlockData => ({ text, caps });
 // рыбный текст первого абзаца: дизайнер собирает макет, тексты приходят из ТЗ
 const intro = () => text(FISH_GREETING, FISH_TEXT);
 
-const SLOT_TEXT = 'Провайдер: BGaming · 243 линии · Hold and Win · Bonus Game · Джекпоты';
+// фон из библиотеки Figma (src/model/patterns.json)
+const BGP = (id: string) => ASSET(`patterns/${id}.webp`);
+// блок лиги «Лига по центру»: логотип из библиотеки, заголовок, текст, кнопка
+const league = (id: string, title: string, text: string): BlockData => {
+  const l = LEAGUE_PRESETS.find((x) => x.id === id)!;
+  return { league: l.name, leagueLogo: l.file, leagueLogoLight: l.fileOnLight ?? '', title, text, cta: 'get bonus', caps: false };
+};
+
+const SLOT_TEXT ='Провайдер: BGaming · 243 линии · Hold and Win · Bonus Game · Джекпоты';
 
 export const TEMPLATES: Template[] = [
   { id: 'blank', name: 'Пустое письмо', tag: 'С нуля', blocks: [['hero', 0, NO_TEAMS], ['footer', 0]] },
@@ -146,6 +154,154 @@ export const TEMPLATES: Template[] = [
       ['text', 0, text('', 'The maximum winnings to be paid out resulting from a bonus are 10,000 EUR / USD / CAD / AUD or equivalent.\n\nTo use this promotion, click on Cashier in your account and choose “My Promotion” when depositing.')],
       ['separator', 2],
       ['footer', 1, { manager: 'Nina', managerEmail: 'nina@granawin.com', hours: 'Working hours from Monday to Friday 9:00 - 17:00 GMT' }],
+    ],
+  },
+
+  // ---------- из «Готових шаблонів» Figma (26.11): по одному на каждую новую структуру письма
+
+  {
+    id: 'sport-stats', name: 'Матч со статистикой', tag: 'Sport',
+    theme: { bg: '#0d0d10', card: '#1c1714', accent: '#ff7a1a', text: '#ffffff' },
+    bg: { mode: 'image', image: BGP('football-13-dark-letterpress'), imageName: 'Dark Letterpress', fit: 'repeat-y', opacity: 60 },
+    blocks: [
+      ['hero', 0, heroPic('sport3-hero.png')],
+      ['odds', 0, { odds: '7.77 / 7.77 / 7.77' }],
+      ['cta', 5, btn('Bet now!')],
+      ['text', 0, text('Lorem ipsum dolor!', FISH_TEXT)],
+      ['recodds', 1, { pick: 'Рекомендуем ставку: ТБ 4.3 + обе забьют', coef: '4.8' }],
+      ['cta', 5, btn('Bet now!')],
+      ['facts', 0, { title: 'Детали матча:', rows: items([
+        { t: 'stat', l: '2', label: 'Место в Лиге 2024/25', r: '5', ls: '', rs: '' },
+        { t: 'stat', l: '1.89', label: 'Средняя результативность', r: '1.93', ls: '', rs: '' },
+        { t: 'stat', l: '11', label: 'Матчи Лиги 2024/25 на Тотал больше 2.5', r: '18', ls: '(41%)', rs: '(67%)' },
+        { t: 'stat', l: '10 очков', label: 'Динамика 5 последних матчей', r: '6 очков', ls: 'Разница мячей 8:2', rs: 'Разница мячей 8:9' },
+        { t: 'h2h', title: '5 последних личных встреч:', vals: '4 / 0 / 1', labels: 'победы хозяев / ничьих / победа гостей' },
+        { t: 'stat', l: '2.6', label: 'Средняя разница мячей', r: '1', ls: '', rs: '' },
+      ]) }],
+      ['cta', 5, btn('Bet now!')],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'sport-short', name: 'Короткий матч', tag: 'Sport',
+    theme: { bg: '#07140c', card: '#0f2416', accent: '#3fd36b', text: '#ffffff' },
+    bg: { mode: 'image', image: BGP('football-7-blue-star-lines'), imageName: 'Blue Star Lines', fit: 'repeat-y', opacity: 30 },
+    blocks: [
+      // хедер — лого, дата и турнир текстом («1st ODI»): лого турнира нет — пишется название
+      ['hero', 0, { imageOn: true, image: T('cricket-hero.jpg'), hv: 0, dateStyle: 0, date: '14.07', year: '2026', league: '1st ODI', leagueLogo: '', leagueLogoLight: '',
+        teamsOn: true, team1: 'England', team2: 'India', team1Logo: T('cricket-team1.png'), team2Logo: T('cricket-team2.png') }],
+      ['odds', 8, { odds: '7.77 / — / 7.77' }],
+      ['cta', 2, btn('Bet now', false)],
+      ['text', 0, intro()],
+      ['cta', 2, btn('Bet now', false)],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'cashback-steps', name: 'Кэшбэк с шагами', tag: 'Sport',
+    theme: { bg: '#0a1016', card: '#121c24', accent: '#f2b23a', text: '#ffffff' },
+    blocks: [
+      ['hero', 0, heroPic('cashback-hero.png')],
+      ['text', 4, { kicker: 'Ставьте на американские лиги', offer: 'Забирайте 10% кэшбэк', tagline: '' }],
+      ['cta', 3, btn('Get cashback')],
+      ['text', 0, intro()],
+      ['text', 1, text('Как получить бонус:', '')],
+      ['bullets', 3, { steps: items([
+        { image: T('cashback-step1.png'), text: 'Войдите в свой аккаунт' },
+        { image: T('cashback-step2.png'), text: 'Делайте ставки на матчи /NBA/, /NHL/, /MLB/, /MLS/ и /NFL/' },
+        { image: T('cashback-step3.png'), text: 'Получайте /10%/ фрибет каждые две недели по четвергам!' },
+      ]) }],
+      ['cta', 3, btn('Bet now')],
+      ['text', 3, { note: 'Please note!', text: 'The detailed terms of using the Cashback can be found here.' }],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'casino-reload', name: 'Reload-бонус', tag: 'Casino',
+    theme: { bg: '#12091f', card: '#22123a', accent: '#e8203a', text: '#ffffff' },
+    blocks: [
+      ['hero', 0, heroPic('reload-hero.png')],
+      ['cta', 4, btn('Get bonus')],
+      ['text', 2, intro()],
+      ['cta', 4, btn('Get bonus')],
+      ['text', 1, text('Как получить бонус?', '')],
+      ['bullets', 11, { steps: items([
+        { image: T('reload-step1.png'), text: 'Войдите в свой аккаунт' },
+        { image: T('reload-step2.png'), text: 'Активируйте бонус-код /RELOAD/' },
+        { image: T('reload-step3.png'), text: 'Пополните счёт на сумму от /20 EUR/' },
+        { image: T('reload-step4.png'), text: 'Бонус и фриспины /ваши!/' },
+      ]) }],
+      ['text', 3, { note: 'Обратите внимание!', text: 'Первые 25 бонусных фриспинов вы получите в момент пополнения счёта, остальные 25 — через 24 часа.' }],
+      ['text', 0, text('', 'Ознакомиться с полными правилами начисления бонуса вы можете на специальной странице.')],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'casino-topwin', name: 'Топ-выигрыш', tag: 'Casino',
+    theme: { bg: '#0b1712', card: '#132a1f', accent: '#5bee00', text: '#ffffff' },
+    blocks: [
+      ['hero', 0, heroPic('topwin-hero.png')],
+      ['text', 4, { kicker: 'Ставка: 1 EUR', offer: 'Выигрыш: 5,000 EUR', tagline: 'Время побеждать!' }],
+      ['cta', 14, btn('Let’s Try', false)],
+      ['text', 0, intro()],
+      ['text', 0, text('', 'Снежный сезон в сахарном королевстве: ловите выигрыши до /x5,000/, собирайте множители и наслаждайтесь победами!')],
+      ['bullets', 4, { image: T('topwin-slot.png'), title: 'Sugar Rush Xmas', sub: 'Pragmatic Play', text: 'Bonus Feature\nМакс. выигрыш: x5,000\nAvalanche\nМножители' }],
+      ['cta', 14, btn('Play Now', false)],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'promo-simple', name: 'Простое промо', tag: 'Promo',
+    theme: { bg: '#0d0f1a', card: '#181b2c', accent: '#ff8a00', text: '#ffffff' },
+    blocks: [
+      ['hero', 0, heroPic('predict-hero.png')],
+      ['cta', 7, btn('Snag 100 EUR')],
+      ['text', 0, intro()],
+      ['cta', 7, btn('Get 100 EUR!')],
+      ['text', 0, text('', 'Подробные правила вы найдёте на странице акции.')],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'sport-leagues', name: 'Фрибет и лиги недели', tag: 'Sport',
+    theme: { bg: '#061416', card: '#0c2427', accent: '#18c6c0', text: '#ffffff' },
+    bg: { mode: 'image', image: BGP('football-12-teal-emblems'), imageName: 'Teal Emblems', fit: 'repeat-y', opacity: 35 },
+    blocks: [
+      ['hero', 0, heroPic('leagues-hero.png')],
+      ['text', 4, { kicker: 'Ставьте на большой футбол', offer: 'С фрибетом 50%', tagline: 'до 200 EUR' }],
+      ['cta', 3, btn('Get bonus', false)],
+      ['text', 0, intro()],
+      ['text', 1, text('Лучшие лиги для ставок на этой неделе:', '')],
+      ['league', 1, league('serie-a', 'Серия А: спокойной прогулки не будет?', 'Интер сохранил лидеров и проводит яркую трансферную кампанию, Наполи и Милан перестраиваются под новых тренеров. Кто заберёт скудетто?')],
+      ['league', 1, league('ligue-1', 'Лига 1: сумеет ли ПСЖ удержать преимущество?', 'ПСЖ снова штурмует чемпионат Франции, но соперники не планируют снижать обороты — борьба за титул обещает быть жаркой.')],
+      ['league', 1, league('bundesliga', 'Бундеслига: погоня в горячей крови', 'Бавария открывает сезон в привычной роли лидера, остальные пытаются догнать — интригу подкрепляет упорство соперников.')],
+      ['league', 1, league('epl', 'Премьер-лига: лидер не определён', 'АПЛ подходит к новому сезону в режиме редкого равновесия: каждый из фаворитов усилился, и ни у кого нет явного преимущества.')],
+      ['text', 0, text('', 'У вас /3 дня/, чтобы получить фрибет к открытию сезона! Пополняйте счёт и наслаждайтесь ставками на главные футбольные турниры Европы.')],
+      ['text', 1, text('Как активировать бонус:', '')],
+      ['bullets', 3, { steps: items([
+        { image: T('leagues-step1.png'), text: 'Выберите доступную бонусную карту в окне депозита' },
+        { image: T('leagues-step2.png'), text: 'Сделайте депозит от /20 EUR/' },
+        { image: T('leagues-step3.png'), text: 'Делайте ставки с фрибетом /50%/ до /200 EUR/!' },
+      ]) }],
+      ['cta', 3, btn('Get bonus', false)],
+      ['text', 3, { note: 'Обратите внимание!', text: 'Бонус можно активировать 1 раз. Подробные условия — на сайте в разделе «Промо».' }],
+      ['footer', 1, { manager: 'Nina', managerEmail: 'nina@granawin.com', hours: 'Working hours from Monday to Friday 9:00 - 17:00 GMT' }],
+    ],
+  },
+
+  {
+    id: 'vip-letter', name: 'Письмо VIP-менеджера', tag: 'VIP',
+    theme: { bg: '#0c1220', card: '#16203a', accent: '#f2c14e', text: '#ffffff' },
+    blocks: [
+      ['hero', 0, heroPic('vip-letter-hero.png')],
+      ['text', 0, text('Hello,', 'Imagine a world where every week brings a little surprise — and one of them is already waiting for you. Hit me a message, and I will make sure it gets unwrapped.\n\nAs your VIP manager, I am always here to make your time with us brighter.')],
+      ['footer', 1, { manager: 'Remi', managerEmail: 'remi@22bet.com', hours: 'Working hours from Monday to Friday 09:00 - 17:00 GMT' }],
     ],
   },
 ];
