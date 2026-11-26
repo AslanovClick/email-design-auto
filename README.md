@@ -26,6 +26,24 @@ npm run test       # все тесты (unit в Node + browser в Chromium)
 - `src/ui` — общие контролы.
 - `n8n/` — воркфлоу для n8n (`clickable-mail.json` — экспорт, `brief-plan.json` — план по ТЗ), инструкция по подключению и инструменты (`n8n/README.md`).
 
+## Синхронизация с Figma
+
+Блоки, варианты, клиенты, лиги, гербы, фоны и шаблоны повторяют Figma-файл Mail-Autocode (страницы «Компоненти»
+и «Готові шаблони»), но связи в реальном времени нет: всё лежит в коде (`src/model`) и в `public/assets`.
+Когда дизайнеры что-то добавили, синхронизация — вручную, с помощью скрипта:
+
+```sh
+node --import ./n8n/tools/alias.mjs n8n/tools/figma-sync.ts                     # что нового в Figma
+node --import ./n8n/tools/alias.mjs n8n/tools/figma-sync.ts --export patterns   # фоны → public/assets/patterns (WebP)
+node --import ./n8n/tools/alias.mjs n8n/tools/figma-sync.ts --export leagues    # новые лиги → public/assets/leagues
+node --import ./n8n/tools/alias.mjs n8n/tools/figma-sync.ts --accept "<набор>"  # отметить набор перенесённым
+```
+
+Нужен `FIGMA_TOKEN` в `.env.local` (Figma → Settings → Security → Personal access tokens, права «File content: read»).
+Отчёт сравнивает наборы компонентов с прошлой синхронизацией (`src/model/figma-sync.json`) и показывает новые
+варианты, картинки на странице вне наборов и лиги, гербы, логотипы, которых нет на сайте. Картинки скрипт выгружает
+сам; новый вариант блока (вёрстку) переносит разработчик, потом отмечает набор перенесённым (`--accept`).
+
 ## Экспорт
 
 HTML для рассылки приложение само не верстает. Цепочка такая:
