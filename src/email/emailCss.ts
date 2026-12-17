@@ -101,6 +101,7 @@ export const EMAIL_CSS = `
 .em .e-tm.big .e-tm-name { font-size: 26px; }
 .em .e-tm.vs { display: flex; align-items: center; gap: 12px; padding: 8px 20px 16px; }
 .em .e-tm-names { flex: 1; font: 700 26px/1.2 var(--font); color: var(--txt); text-transform: uppercase; text-align: center; }
+.em .e-tm.solo .e-tm-names { font-size: 40px; line-height: 1.1; }
 .em .e-vs { color: var(--acc); }
 
 /* обводка блока: цвет и толщина по сторонам из «Стиля блока» */
@@ -359,6 +360,7 @@ export const EMAIL_CSS = `
 .em .e-fx { color: var(--txt); font-family: var(--font); text-align: center; }
 .em .e-fx .tt { font-size: 24px; font-weight: 700; line-height: 1.25; text-transform: uppercase; margin-bottom: 18px; }
 .em .e-fx .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.em .e-fx .n { color: var(--acc); font-weight: 700; }
 .em .e-fx .row.r-text, .em .e-fx .row.r-fact { display: block; }
 .em .e-fx .row.r-h2h { flex-direction: column; gap: 10px; }
 .em .e-fx p { margin: 0; font-size: 17px; line-height: 1.4; }

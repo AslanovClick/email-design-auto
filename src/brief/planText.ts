@@ -22,13 +22,13 @@ import { itemsValue, parseItems, type Item, type ItemsSpec } from '@/model/items
 import { HERO_HEADERS, HERO_PRESETS, type HeroPreset } from '@/model/presets';
 import type { Block, BlockData, BlockType, FieldDef } from '@/model/types';
 import { findLeague, findTeam, originOf, type PlanDoc, type Planned } from './build';
-import { norm, type BriefKind } from './parse';
+import { SOLO_SPORTS, SPORTS, norm, type BriefKind } from './parse';
 
 export interface PlanError { line: number; text: string; message: string }
 
 const KINDS: [BriefKind, string][] = [['sport', 'Спорт'], ['casino', 'Казино'], ['vip', 'VIP'], ['promo', 'Промо']];
 const NOTES_HEAD = 'Для дизайнера:';
-const HEAD_FIELDS = ['Клиент', 'Тип', 'Название', 'Тема', 'Прехедер'] as const;
+const HEAD_FIELDS = ['Клиент', 'Тип', 'Спорт', 'Название', 'Тема', 'Прехедер'] as const;
 
 // ---------- что и как пишется у блоков
 
@@ -213,7 +213,7 @@ export function planToText(plan: PlanDoc): string {
   const client = CLIENTS.find((c) => c.id === plan.client)?.name ?? plan.client;
   const kind = KINDS.find(([k]) => k === plan.kind)?.[1] ?? 'Промо';
   const out = [
-    `Клиент: ${client}`, `Тип: ${kind}`, `Название: ${oneLine(plan.name)}`, `Тема: ${oneLine(plan.subject)}`, `Прехедер: ${oneLine(plan.preheader)}`,
+    `Клиент: ${client}`, `Тип: ${kind}`, ...(plan.sport ? [`Спорт: ${SPORTS.find(([k]) => k === plan.sport)?.[1]}`] : []), `Название: ${oneLine(plan.name)}`, `Тема: ${oneLine(plan.subject)}`, `Прехедер: ${oneLine(plan.preheader)}`,
   ];
   const blocks = plan.blocks.map((p) => p.block);
   for (let i = 0; i < blocks.length; i++) {
@@ -390,6 +390,11 @@ export function parsePlan(text: string, fallbackClient: string, known?: PlanDoc)
         if (k) plan.kind = k[0];
         else err(`Тип «${v}» не найден — ${KINDS.map(([, n]) => n).join(', ')}`);
       }
+      if (key === 'Спорт') {
+        const sp = SPORTS.find(([, name]) => norm(name) === norm(v));
+        if (sp) plan.sport = sp[0];
+        else err(`Вид спорта «${v}» не найден — ${SPORTS.map(([, n]) => n).join(', ')}`);
+      }
       if (key === 'Название') plan.name = v;
       if (key === 'Тема') plan.subject = v;
       if (key === 'Прехедер') plan.preheader = v;
@@ -438,5 +443,9 @@ export function parsePlan(text: string, fallbackClient: string, known?: PlanDoc)
     err(f ? `Поле «${f[1].trim()}» у блока «${catalogOf(b.type).name}» не найдено` : `Строка не понята: у блока «${catalogOf(b.type).name}» нет текста абзацами`);
   });
   close();
+  // бокс, ММА, теннис — один на один: гербов у участников нет (вид спорта — строка «Спорт» в шапке)
+  if (plan.sport && SOLO_SPORTS.has(plan.sport)) {
+    for (const { block } of plan.blocks) if (block.type === 'hero' || block.type === 'inner') block.data.crestsOn = false;
+  }
   return { plan, errors };
 }

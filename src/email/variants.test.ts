@@ -33,3 +33,24 @@ test('«Рекомендуем · Линия сверху»: подпись сн
   const html = renderRecodds(createBlock('recodds', 5, { suffix: 'в линии {{brand}}.' }), createEmail('vave', 'blank'));
   expect(html).toContain('в линии Vave.');
 });
+
+test('hero без гербов (бокс): имена без кружков-инициалов', async () => {
+  const { renderHero } = await import('./hero');
+  const doc = createEmail('vave', 'blank');
+  const html = renderHero(createBlock('hero', 2, { teamsOn: true, crestsOn: false, team1: 'Tyson Fury', team2: 'Anthony Joshua', team1Logo: '', team2Logo: '' }), doc);
+  expect(html).toContain('Tyson Fury');
+  expect(html).not.toContain('e-cr');
+});
+
+test('нумерованные факты: номер — акцентом', async () => {
+  const { renderFacts } = await import('./sport');
+  const html = renderFacts(createBlock('facts', 1, { rows: JSON.stringify([{ t: 'fact', lead: '', text: 'Пять побед подряд.' }]) }));
+  expect(html).toContain('<b class="n">1.</b> Пять побед подряд.');
+});
+
+test('карточка слота: выделение /…/ в строках — акцентом, как в тексте', async () => {
+  const { renderContent } = await import('./content');
+  const html = renderContent(createBlock('bullets', 4, { title: 'Dragon Hot', sub: '', text: 'Провайдер: /Pragmatic Play/\n5 линий' }));
+  expect(html).toContain('Провайдер: <b class="hl">Pragmatic Play</b><br>5 линий');
+  expect(html).not.toContain('/Pragmatic');
+});

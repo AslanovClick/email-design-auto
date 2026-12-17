@@ -30,7 +30,7 @@ function factRow(it: Item, n: number) {
     case 'text':
       return `<p>${br(it.text)}</p>`;
     case 'fact':
-      return `<p>${n}. ${it.lead ? `<b>${esc(it.lead)}</b> ` : ''}${br(it.text)}</p>`;
+      return `<p><b class="n">${n}.</b> ${it.lead ? `<b>${esc(it.lead)}</b> ` : ''}${br(it.text)}</p>`;
     default:
       return `${num(it.l, it.ls)}<span class="lb">${esc(it.label)}</span>${num(it.r, it.rs)}`;
   }
@@ -86,7 +86,7 @@ export function renderInner(b: Block) {
   const pic = d.image
     ? `<img class="ban" src="${esc(d.image)}" alt="${esc(d.alt)}">`
     : '<span class="ban e-ph"><small>Картинка с датой · 568×170</small></span>';
-  const crest = (k: 'team1' | 'team2') => d[`${k}Logo`]
+  const crest = (k: 'team1' | 'team2') => d.crestsOn === false ? '' : d[`${k}Logo`]
     ? `<img class="crest" src="${esc(d[`${k}Logo`])}" alt="${esc(d[k])}">`
     : '<span class="crest"></span>';
   const vs = `<span class="vs">${esc(d.vs)}</span>`;

@@ -80,6 +80,10 @@ export function heroTeams(b: Block) {
   const d = b.data;
   const t1 = str(d, 'team1'), t2 = str(d, 'team2');
   const l1 = str(d, 'team1Logo'), l2 = str(d, 'team2Logo');
+  // без гербов (бокс, ММА, теннис): только имена — крупно, по центру
+  if (d.crestsOn === false) {
+    return `<div class="e-tm vs solo"><div class="e-tm-names">${esc(t1)}<br><span class="e-vs">${esc(d.vs)}</span> ${esc(t2)}</div></div>`;
+  }
   if (b.v === 2) {
     return `<div class="e-tm vs">${crest(t1, l1, 114, 80)}
       <div class="e-tm-names">${esc(t1)}<br><span class="e-vs">${esc(d.vs)}</span> ${esc(t2)}</div>${crest(t2, l2, 114, 80)}</div>`;

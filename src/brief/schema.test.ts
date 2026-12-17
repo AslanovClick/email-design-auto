@@ -134,3 +134,9 @@ test('старые ответы: слоты массивом name / provider', (
   const { brief } = validateBrief({ ...SAMPLE, sections: [{ k: 'slots', slots: [{ name: 'Book of Dead', provider: "Play'n GO" }] }] });
   expect(brief.sections).toEqual([{ k: 'slots', slots: [{ name: 'Book of Dead', provider: "Play'n GO" }] }]);
 });
+
+test('вид спорта из ответа: только известные', () => {
+  expect(validateBrief({ sport: 'boxing' }).brief.sport).toBe('boxing');
+  expect(validateBrief({ sport: 'curling' }).brief.sport).toBeUndefined();
+  expect((BRIEF_JSON_SCHEMA as any).properties.sport.enum).toContain('boxing');
+});

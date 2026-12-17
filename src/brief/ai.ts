@@ -2,7 +2,7 @@
 // Ключ OpenRouter — только в креденшле n8n; приложение шлёт один текст ТЗ, модель и промпт задаёт воркфлоу.
 // Адрес — VITE_N8N_BRIEF_WEBHOOK_URL (.env.local) или BRIEF_WEBHOOK.
 
-import { norm, parseBrief, type Brief } from './parse';
+import { detectSport, norm, parseBrief, type Brief } from './parse';
 import { validateBrief } from './schema';
 
 /** Production URL вебхука из узла Webhook воркфлоу brief-plan.json (см. n8n/README.md). Пусто — разбор без ИИ. */
@@ -45,9 +45,14 @@ export async function requestBrief(text: string, url = briefWebhookUrl(), signal
 
 /** Что модель иногда пропускает, а правила по меткам находят надёжно: тему и прехедер («Title:» модель путает
  *  с названием рассылки), характеристики слота из списка «- Провайдер: …». Берём, только если у модели меньше. */
-function fillFromRules(brief: Brief, rules: Brief) {
+export function fillFromRules(brief: Brief, rules: Brief) {
   brief.subject ||= rules.subject;
   brief.preheader ||= rules.preheader;
+  brief.client ??= rules.client;
+  // раскладку (варианты шапки, блоки шаблона) модель не выделяет — берём из текста ТЗ
+  if (rules.headerVariants) brief.headerVariants = rules.headerVariants;
+  if (rules.matchBlocks) brief.matchBlocks = rules.matchBlocks;
+  if (brief.matches.length && !brief.sport) brief.sport = rules.sport ?? detectSport(`${brief.league} ${brief.title}`) ?? 'football';
   const ruleSlots = rules.sections.flatMap((s) => (s.k === 'slots' ? s.slots : []));
   for (const s of brief.sections) {
     if (s.k !== 'slots') continue;

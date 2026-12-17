@@ -37,6 +37,28 @@ export interface Signature { manager: string; email: string; hours: string }
 
 export type BriefKind = 'sport' | 'casino' | 'vip' | 'promo';
 
+export type SportKind = 'football' | 'hockey' | 'basketball' | 'tennis' | 'boxing' | 'mma' | 'cricket' | 'esports' | 'other';
+/** Виды спорта: id → подпись (в тексте плана — строка «Спорт: …»). */
+export const SPORTS: [SportKind, string][] = [
+  ['football', 'Футбол'], ['hockey', 'Хоккей'], ['basketball', 'Баскетбол'], ['tennis', 'Теннис'], ['boxing', 'Бокс'],
+  ['mma', 'ММА'], ['cricket', 'Крикет'], ['esports', 'Киберспорт'], ['other', 'Другое'],
+];
+/** Один на один: у участников нет гербов. */
+export const SOLO_SPORTS = new Set<SportKind>(['tennis', 'boxing', 'mma']);
+
+// по словам ТЗ; порядок важен — «UFC» раньше общего «бой», футбол — последним
+const SPORT_WORDS: [SportKind, RegExp][] = [
+  ['mma', /(?<![\p{L}\p{N}])(ufc|mma|мма|bellator|pfl)(?![\p{L}\p{N}])|смешанн\p{L}* единоборств/iu],
+  ['boxing', /бокс|boxing|(?<![\p{L}\p{N}])(wba|wbc|wbo|ibf)(?![\p{L}\p{N}])|heavyweight|нокаут|нокдаун/iu],
+  ['tennis', /теннис|tennis|(?<![\p{L}\p{N}])(atp|wta)(?![\p{L}\p{N}])|wimbledon|уимблдон|roland|ролан|us open|australian open/iu],
+  ['basketball', /баскетбол|basketball|(?<![\p{L}\p{N}])(nba|нба)(?![\p{L}\p{N}])|евролиг|euroleague/iu],
+  ['hockey', /хоккей|hockey|(?<![\p{L}\p{N}])(nhl|нхл|khl|кхл)(?![\p{L}\p{N}])/iu],
+  ['cricket', /крикет|cricket|(?<![\p{L}\p{N}])(odi|ipl|t20)(?![\p{L}\p{N}])/iu],
+  ['esports', /киберспорт|esports|cs2|counter-strike|dota|valorant/iu],
+  ['football', /футбол|football|soccer|лига чемпионов|champions league|premier league|премьер-лиг|la ?liga|ла ?лига|serie a|серия а|bundesliga|бундеслиг|ligue 1|лига 1|лига наций|nations league/iu],
+];
+export const detectSport = (text: string): SportKind | undefined => SPORT_WORDS.find(([, re]) => re.test(text))?.[0];
+
 export interface Brief {
   /** id клиента или null — не нашли в тексте. */
   client: string | null;
@@ -45,11 +67,18 @@ export interface Brief {
   subject: string;
   preheader: string;
   kind: BriefKind;
+  /** Вид спорта, если в письме матч (бой): от него — коэффициенты, «Рекомендуем», гербы. */
+  sport?: SportKind;
   league: string;
   /** id лиги из библиотеки (лого). */
   leagueId?: string;
   /** Готовая картинка баннера из ТЗ (http-ссылка). */
   heroImage?: string;
+  /** «Варианты для шапок»: матчи из ТЗ — варианты одной шапки (финалисты ещё не известны), в письме — первый;
+   *  mirror — к каждому варианту нужна зеркальная копия (команды поменяны местами). */
+  headerVariants?: { mirror: boolean };
+  /** Шаблон: сколько блоков с матчами после шапки нужно («три переменных блока») — недостающие копией последнего. */
+  matchBlocks?: number;
   matches: Match[];
   sections: Section[];
   signature: Signature | null;
@@ -87,7 +116,33 @@ export function detectClient(text: string, prefer = ''): string | null {
     }
     if (best) return best.id;
   }
-  return null;
+  return typoClient(text);
+}
+
+const COUNT_WORDS: Record<string, number> = { два: 2, две: 2, три: 3, четыре: 4, пять: 5, two: 2, three: 3, four: 4, five: 5 };
+
+/** Указания по раскладке письма, которые модель не выделяет: варианты шапки (и зеркальные копии),
+ *  число переменных блоков с матчами в шаблоне. Ищутся в тексте ТЗ — и при разборе правилами, и после ИИ. */
+export function layoutHints(src: string): Pick<Brief, 'headerVariants' | 'matchBlocks'> {
+  const out: Pick<Brief, 'headerVariants' | 'matchBlocks'> = {};
+  if (/вариант\p{L}*\s+(?:для\s+)?шап|header\s+variants?/iu.test(src)) out.headerVariants = { mirror: /зеркальн|mirror/iu.test(src) };
+  const n = /(?<![\p{L}\p{N}])(\d|два|две|три|четыре|пять|two|three|four|five)\s+(?:переменн\p{L}*|variable)\s+(?:блок|block)/iu.exec(src)?.[1].toLowerCase();
+  if (n) out.matchBlocks = Number(n) || COUNT_WORDS[n];
+  return out;
+}
+
+/** Одна буква мимо: «vibet» вместо «ivibet». Только первое слово ТЗ (там обычно бренд) и названия от 5 букв. */
+function typoClient(text: string): string | null {
+  const word = norm(/^\s*([\p{L}\p{N}]+)/u.exec(text)?.[1] ?? '');
+  if (word.length < 4) return null;
+  const off1 = (a: string, b: string) => {
+    if (Math.abs(a.length - b.length) > 1 || a === b) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+  };
+  const hits = CLIENT_PRESETS.filter((c) => [c.id, c.name].some((n) => norm(n).length >= 5 && off1(word, norm(n))));
+  return hits.length === 1 ? hits[0].id : null;
 }
 
 // ---------- узнавание строк
@@ -102,10 +157,10 @@ const LABELS: [Label, string[]][] = [
   ['preheader', ['preheader', 'прехедер', 'преheader', 'подзаголовокписьма']],
   ['brand', ['бренд', 'brand', 'клиент', 'client']],
   ['league', ['турнир', 'лига', 'чемпионат', 'tournament', 'league', 'competition']],
-  ['date', ['датаматча', 'дата', 'date', 'matchdate']],
-  ['teams', ['команды', 'teams', 'матч', 'match']],
+  ['date', ['датаматча', 'датабоя', 'датапоединка', 'дата', 'date', 'matchdate', 'fightdate']],
+  ['teams', ['команды', 'teams', 'матч', 'match', 'боксеры', 'бойцы', 'соперники', 'теннисисты', 'fighters', 'boxers', 'бой', 'fight']],
   ['players', ['игроки', 'players', 'игрокидлякартинки']],
-  ['facts', ['факты', 'фактыматча', 'facts', 'matchfacts', 'интересныефакты']],
+  ['facts', ['факты', 'фактыматча', 'фактыбоя', 'фактыпоединка', 'facts', 'matchfacts', 'fightfacts', 'интересныефакты']],
   ['details', ['деталиматча', 'статистика', 'matchdetails', 'stats', 'details']],
   ['text', ['text', 'текст', 'bodytext', 'основнойтекст']],
   ['top', ['image', 'картинка', 'баннер', 'hero', 'шапка', 'banner']],
@@ -478,6 +533,8 @@ export function parseBrief(raw: string): Brief {
 
   b.client = detectClient(src, brand || b.title);
   b.matches = b.matches.filter((m) => m.team1);
+  if (b.matches.length) b.sport = detectSport(src) ?? 'football';
+  Object.assign(b, layoutHints(src));
   for (const m of b.matches) if (m.players) b.notes.push(`Игроки для картинки ${m.team1} – ${m.team2}: ${m.players}`);
   // убираем пустые текстовые секции
   b.sections = b.sections.filter((s) => !(s.k === 'text' && !s.title && !s.paras.length));

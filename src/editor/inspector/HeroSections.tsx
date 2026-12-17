@@ -160,10 +160,15 @@ export function HeroSections({ doc, block }: { doc: EmailDoc; block: Block }) {
                 </button>
               ))}
             </Strip>
+            <Toggle label="Гербы" checked={d.crestsOn !== false} onChange={(crestsOn) => setData(block.id, { crestsOn })} />
             <FieldInput block={block} f={F.team1} />
             <FieldInput block={block} f={F.team2} />
-            {block.v === 2 && <FieldInput block={block} f={F.vs} label={vsLabel} />}
-            <div className="hint" style={{ margin: 0 }}>Гербы — из библиотеки Figma (клик по кружку) или свои. Название можно вписать любое.</div>
+            {(block.v === 2 || d.crestsOn === false) && <FieldInput block={block} f={F.vs} label={vsLabel} />}
+            <div className="hint" style={{ margin: 0 }}>
+              {d.crestsOn === false
+                ? 'Без гербов — только имена крупно: для бокса, ММА, тенниса.'
+                : 'Гербы — из библиотеки Figma (клик по кружку) или свои. Название можно вписать любое.'}
+            </div>
           </>
         ) : <div className="hint" style={{ margin: 0 }}>Для казино и промо-писем команды обычно не нужны.</div>}
       </Section>

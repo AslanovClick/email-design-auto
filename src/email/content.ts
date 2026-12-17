@@ -104,8 +104,8 @@ export function renderContent(b: Block) {
       // 4–7: картинка слева/справа, с кнопкой или без
       const right = b.v === 5 || b.v === 7;
       const withCta = b.v >= 6;
-      // строки текста — переносами (характеристики слота из ТЗ — по строке)
-      const text = `<div class="tx"><b class="t">${esc(d.title)}</b><span class="s">${esc(d.sub)}</span><p>${esc(d.text).replace(/\n/g, '<br>')}</p>${withCta ? innerBtn(d, 13, true) : ''}</div>`;
+      // строки текста — переносами (характеристики слота из ТЗ — по строке), /…/ — акцентом («Провайдер: /X/»)
+      const text = `<div class="tx"><b class="t">${esc(d.title)}</b><span class="s">${esc(d.sub)}</span><p>${withAccent(d.text).replace(/\n/g, '<br>')}</p>${withCta ? innerBtn(d, 13, true) : ''}</div>`;
       const img = imgOr(d.image, `side ${withCta ? 'lg' : ''}`, d.alt);
       return `<div class="e-pad"><div class="e-ct mirror e-frame">${right ? text + img : img + text}</div></div>`;
     }

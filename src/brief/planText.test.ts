@@ -161,3 +161,16 @@ test('оффер со строкой под ним и карточка слот�
   expect(plan.blocks[0].block.data).toMatchObject({ kicker: 'Ставка: 2 EUR', offer: 'Выигрыш: 4,210.50 EUR', tagline: 'Удача ждёт вас!' });
   expect(plan.blocks[1].block.data).toMatchObject({ title: 'Dragon Fortune Deluxe', sub: 'Hacksaw Gaming', text: 'Макс. выигрыш: x10,000\nFree Spins\nHold and Win' });
 });
+
+test('вид спорта — строка «Спорт» в шапке плана; у бокса гербов нет и после разбора текста', () => {
+  const brief: Brief = { client: 'vave', title: '', subject: '', preheader: '', kind: 'sport', sport: 'boxing', league: 'WBA', signature: null, notes: [], sections: [],
+    matches: [{ date: '11.12', team1: 'Tyson Fury', team2: 'Anthony Joshua', players: '' }] };
+  const text = planToText(planFromBrief(brief, 'vave'));
+  expect(text).toMatch(/^Клиент: Vave\nТип: Спорт\nСпорт: Бокс\n/);
+  const { plan, errors } = parsePlan(text, 'vave');
+  expect(errors).toEqual([]);
+  expect(plan.sport).toBe('boxing');
+  expect(plan.blocks[0].block.data.crestsOn).toBe(false);
+  expect(planToText(plan)).toBe(text);
+  expect(parsePlan(text.replace('Спорт: Бокс', 'Спорт: Футбол'), 'vave').plan.blocks[0].block.data.crestsOn).not.toBe(false);
+});

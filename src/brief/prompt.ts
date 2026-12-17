@@ -56,7 +56,7 @@ const EXAMPLE_MATCH_TZ = `Koi Fortune Milan – Inter Serie A
 
 const EXAMPLE_MATCH = {
   client: 'koi', title: 'Koi Fortune Milan – Inter Serie A', subject: '', preheader: '',
-  kind: 'sport', league: 'Serie A', leagueId: 'serie-a',
+  kind: 'sport', sport: 'football', league: 'Serie A', leagueId: 'serie-a',
   matches: [{ date: '07.12.2026', team1: 'AC Milan', team2: 'Inter', players: 'Leão - Lautaro', odds: '2.60 / 3.30 / 2.70', pick: 'Обе забьют', coef: '1.75', team1Id: 'ac-milan', team2Id: 'inter' }],
   sections: [
     {
@@ -114,6 +114,8 @@ export function systemPrompt(): string {
 - title: название рассылки (обычно первая строка ТЗ). subject: тема письма — строка «Title:» или «Тема:» в ТЗ
   (это subject, а не title). preheader: прехедер (Pre-header / Прехедер).
 - kind: sport — ставки на матчи; casino — слоты и казино; vip — письмо от VIP-менеджера; promo — бонусы и акции без матчей.
+- sport: вид спорта, если в письме матч или бой: football, hockey, basketball, tennis, boxing, mma, cricket, esports, other.
+  Без матча не указывай. В бою (бокс, ММА) и в теннисе team1 / team2 — участники (бойцы, игроки).
 - league: турнир, как написан в ТЗ, или "". leagueId: id лиги из справочника, если узнал её, иначе не указывай.
 - heroImage: ссылка http(s) на готовую картинку, если ТЗ просит поставить её в шапку письма (баннер, hero, главная картинка);
   иначе не указывай. Такая ссылка — не заметка: её место в heroImage.
@@ -136,7 +138,8 @@ export function systemPrompt(): string {
   {"k":"facts","title":"…","details":true|false,"rows":[…]} — факты о матче; details: true — цифры команд, false — список фактов.
   Строки фактов: {"t":"stat","l":"…","label":"…","r":"…","ls":"","rs":""} — значение слева, параметр, значение справа (ls/rs — подписи вроде «(48%)»);
   {"t":"form","l":"0 / 4 / 1","label":"…","sub":"…","r":"3 / 1 / 1"} — форма В / П / Н; {"t":"h2h","title":"…","vals":"1 / 1 / 3","labels":"… / … / …"} — три значения;
-  {"t":"text","text":"…"} — абзац; {"t":"fact","lead":"…","text":"…"} — факт с выделенным началом.
+  {"t":"text","text":"…"} — абзац; {"t":"fact","lead":"…","text":"…"} — пункт фактов: каждый пункт списка фактов
+  (в ТЗ они обычно пронумерованы) — строка fact, номер не пиши; lead — выделенное начало пункта или "".
 - signature: подпись VIP-менеджера {"manager":"…","email":"…","hours":"…"} или null.
 - notes: всё, что не идёт в текст письма: сроки вёрстки, игроки для картинки, пуш, время матча, ссылки на макеты (Figma, Drive), пометки для дизайнера.
   Только то, что написано в ТЗ: пояснений о том, как ты разобрал ТЗ, в notes не пиши.

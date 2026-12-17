@@ -4,7 +4,7 @@
 import { FACT_ROWS } from '@/model/facts';
 import { BONUS_ITEMS, type Item } from '@/model/items';
 import { CLIENT_PRESETS, LEAGUE_PRESETS, TEAM_PRESETS } from '@/model/presets';
-import { detectClient, type Brief, type BriefKind, type Match, type Section, type Signature } from './parse';
+import { SPORTS, detectClient, type Brief, type BriefKind, type Match, type Section, type Signature, type SportKind } from './parse';
 
 const KINDS: BriefKind[] = ['sport', 'casino', 'vip', 'promo'];
 const CARD_KEYS = BONUS_ITEMS.types[0].fields.map((f) => f.key);
@@ -40,6 +40,7 @@ export const BRIEF_JSON_SCHEMA = obj({
   subject: str,
   preheader: str,
   kind: { type: 'string', enum: KINDS },
+  sport: { type: 'string', enum: SPORTS.map(([id]) => id) },
   league: str,
   leagueId: str,
   heroImage: str,
@@ -191,6 +192,7 @@ export function validateBrief(raw: unknown): { brief: Brief; issues: string[] } 
     ? { manager: plain(sig.manager), email: plain(sig.email), hours: plain(sig.hours) }
     : null;
   const leagueId = plain(raw.leagueId), heroImage = plain(raw.heroImage);
+  const sport = SPORTS.find(([id]) => id === plain(raw.sport))?.[0] as SportKind | undefined;
 
   return {
     brief: {
@@ -199,6 +201,7 @@ export function validateBrief(raw: unknown): { brief: Brief; issues: string[] } 
       subject: text(raw.subject),
       preheader: text(raw.preheader),
       kind: KINDS.includes(kind) ? kind : 'promo',
+      ...(sport ? { sport } : {}),
       league: plain(raw.league),
       ...opt('leagueId', LEAGUE_IDS.has(leagueId) ? leagueId : ''),
       ...opt('heroImage', isUrl(heroImage) ? heroImage : ''),

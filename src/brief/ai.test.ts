@@ -52,3 +52,9 @@ test('характеристики слота, которые ИИ пропус�
   const r = await requestBrief(tz, URL_);
   expect(r.brief.sections[0]).toMatchObject({ k: 'slots', slots: [{ name: 'Dragon Fortune Deluxe', features: ['Макс. выигрыш: x10,000', 'Hold and Win', 'Megaways'] }] });
 });
+
+test('вид спорта, который ИИ не указал, — по словам ТЗ', async () => {
+  mockFetch(200, { ok: true, model: 'm', brief: { client: 'vave', kind: 'sport', subject: 'Т', preheader: 'П', matches: [{ team1: 'Tyson Fury', team2: 'Anthony Joshua' }], sections: [] } });
+  const r = await requestBrief('Турнир: WBA Super Heavyweight\nБоксеры: Tyson Fury - Anthony Joshua', URL_);
+  expect(r.brief.sport).toBe('boxing');
+});

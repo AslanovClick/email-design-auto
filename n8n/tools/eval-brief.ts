@@ -1,5 +1,5 @@
 // Сравнение моделей OpenRouter на ТЗ: все файлы examples/ и придуманные src/brief/fixtures/synthetic/.
-//   node --import ./n8n/tools/alias.mjs n8n/tools/eval-brief.ts [--models a,b,c] [--only имя,имя] [--record]
+//   node --import ./n8n/tools/alias.mjs n8n/tools/eval-brief.ts [--models a,b,c] [--only имя,имя] [--dir examples/designer] [--record]
 // Ключ — OPENROUTER_API_KEY из .env.local (в git не попадает). Для каждой пары «ТЗ × модель»: сырой ответ,
 // замечания validateBrief, текст плана, время, токены, цена → n8n/out/brief-eval/<модель>/; сводка — summary.md.
 // --record: ответы первой модели списка → приёмочные тесты: по ТЗ клиентов — examples/answers/<имя>.json
@@ -34,14 +34,16 @@ if (!KEY) {
 
 const toBuffer = (b: Buffer) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 let briefs: { name: string; text: string; answers: URL }[] = [];
-const examples = new URL('examples/', ROOT);
+// --dir examples/designer — только ТЗ этой папки (ответы — в её answers/), без синтетики
+const dir = opt('--dir');
+const examples = new URL(dir ? `${dir.replace(/\/?$/, '/')}` : 'examples/', ROOT);
 if (existsSync(examples)) {
   for (const f of readdirSync(examples).filter((f) => /\.(docx|md|txt)$/i.test(f))) {
     briefs.push({ name: f.replace(/\.[^.]+$/, ''), text: await readBriefFile(f, toBuffer(readFileSync(new URL(f, examples)))), answers: new URL('answers/', examples) });
   }
 }
 const synthetic = new URL('src/brief/fixtures/synthetic/', ROOT);
-for (const f of readdirSync(synthetic)) {
+for (const f of dir ? [] : readdirSync(synthetic)) {
   briefs.push({ name: f.replace(/\.[^.]+$/, ''), text: cleanBrief(readFileSync(new URL(f, synthetic), 'utf8')), answers: new URL('src/brief/fixtures/answers/', ROOT) });
 }
 if (only) briefs = briefs.filter((b) => only.includes(b.name));
