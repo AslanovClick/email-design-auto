@@ -18,6 +18,25 @@ import { SOLO_SPORTS, norm, splitDate, type Brief, type BriefKind, type Match, t
 export const REC_STUB = 'Рекомендуем ставку: XXX';
 /** Кэфы на два исхода (бой, теннис), когда в ТЗ их нет: дизайнеры ставят ряд W1 / W2 с заглушкой. */
 export const ODDS2_STUB = '7.77 / — / 7.77';
+
+/** Заглушки футбола (кэфов и ставки в ТЗ нет) — как в шаблонах дизайнеров клиента (docs/design-rules.md, пары 1–47). */
+interface SportStub { oddsV: number; odds: string; recV: number; pick: (team: string) => string; coef: string; suffix: string }
+const TB_PICK = 'Рекомендуем ставку: ТБ4.3+ Обе забьют';
+const win = (t: string) => `Победа ${t}`;
+const handicap = (t: string) => `Фора ${t} (0)`;
+const SPORT_STUBS: Record<string, SportStub> = {
+  granawin: { oddsV: 2, odds: '2.22 / 1.11 / 2.22', recV: 5, pick: win, coef: 'XXX', suffix: '' },
+  vave: { oddsV: 4, odds: '2.8 / 4.0 / 1.3', recV: 5, pick: handicap, coef: 'XXX', suffix: 'в линии {{brand}}.' },
+  betlabel: { oddsV: 6, odds: '2.8 / 4.0 / 1.3', recV: 5, pick: handicap, coef: 'XXX', suffix: '' },
+  planbet: { oddsV: 4, odds: '2.8 / 4.0 / 1.3', recV: 5, pick: handicap, coef: 'XXX', suffix: '' },
+  '22bet': { oddsV: 2, odds: '2.22 / 1.11 / 2.22', recV: 2, pick: () => TB_PICK, coef: '4.8', suffix: '' },
+  '20bet': { oddsV: 6, odds: '2.22 / 1.11 / 2.22', recV: 6, pick: handicap, coef: 'XXX', suffix: '' },
+  ivibet: { oddsV: 11, odds: '2.22 / 1.11 / 2.22', recV: 4, pick: () => TB_PICK, coef: '7.77', suffix: '' },
+};
+const DEFAULT_STUB: SportStub = { oddsV: 0, odds: '2.22 / 1.11 / 2.22', recV: 1, pick: () => TB_PICK, coef: '7.77', suffix: '' };
+const STUB_ODDS = new Set([ODDS2_STUB, ...Object.values(SPORT_STUBS).map((x) => x.odds)]);
+const STUB_PICK = /^(Рекомендуем ставку: ТБ4\.3\+ Обе забьют|Победа .+|Фора .+ \(0\))$/;
+const STUB_COEF = new Set(['XXX', '4.8', '7.77']);
 /** Кнопка VIP-письма, когда в ТЗ её нет (у всех дизайнеров — «GET A GIFT»). */
 export const GIFT_CTA = 'GET A GIFT';
 /** Заголовок раздела перед карточками в дайджесте слотов. */
@@ -142,11 +161,37 @@ function vipSignature(s: { manager: string; email: string; hours: string }, clie
 
 /** Секции ТЗ перед сборкой: без эмодзи; в спорте одна строка «картинки» перед текстом без заголовка —
  *  это заголовок текста (у дизайнеров на картинке шапки — команды и дата, а не фраза). */
+export const FACTS_TITLE = 'Факты:';
+export const DETAILS_TITLE = 'Детали матча:';
+
+/** «Детали» как у дизайнеров: заголовок «Детали матча:», «Разница голов X:Y» — строкой цифр, ничьи в «трёх значениях» — посередине. */
+function prepDetails(s: Extract<Section, { k: 'facts' }>): Section {
+  const title = !s.title || /^детали\s*:?$/i.test(s.title.trim()) ? DETAILS_TITLE : s.title;
+  const rows = s.rows.map((r) => {
+    if (r.t === 'text') {
+      const m = /^(\p{L}[\p{L}\s]*?)\s+(\d+)\s*:\s*(\d+)$/u.exec(r.text.trim());
+      return m ? { t: 'stat', l: m[2], label: m[1], r: m[3], ls: '', rs: '' } : r;
+    }
+    if (r.t === 'form' && !r.label && r.sub) return { ...r, label: r.sub, sub: '' };
+    if (r.t === 'h2h') {
+      const vals = r.vals.split('/').map((x) => x.trim()), labels = r.labels.split('/').map((x) => x.trim());
+      const draw = labels.findIndex((t) => /нич|draw/i.test(t));
+      if (vals.length !== 3 || labels.length !== 3 || draw < 0 || draw === 1) return r;
+      const mid = <T,>(a: T[]) => { const b = [...a]; b.splice(1, 0, b.splice(draw, 1)[0]); return b.join(' / '); };
+      return { ...r, vals: mid(vals), labels: mid(labels) };
+    }
+    return r;
+  });
+  return { ...s, title, rows };
+}
+
 function prepSections(brief: Brief): Section[] {
   const out: Section[] = brief.sections.map((s) => {
     switch (s.k) {
       case 'text': return { ...s, title: noEmoji(s.title), paras: s.paras.map(noEmoji).filter(Boolean) };
       case 'top': case 'offer': return { ...s, lines: s.lines.map(noEmoji).filter(Boolean) };
+      // ИИ иногда повторяет выделенное начало пункта в тексте — в письме оно вышло бы дважды
+      case 'facts': return s.details ? prepDetails(s) : { ...s, title: s.title || FACTS_TITLE, rows: s.rows.map((r) => (r.t === 'fact' && r.lead && r.text.startsWith(r.lead) ? { ...r, text: r.text.slice(r.lead.length).trim() } : r)) };
       default: return s;
     }
   });
@@ -198,20 +243,22 @@ export function planFromBrief(brief: Brief, clientId: string): PlanDoc {
   const sport: SportKind | undefined = brief.sport ?? (brief.matches.length ? 'football' : undefined);
   const football = sport === 'football';
   const crestsOn = !(sport && SOLO_SPORTS.has(sport));
+  const stub = SPORT_STUBS[clientId] ?? DEFAULT_STUB;
   // настоящие коэффициенты из ТЗ (два исхода — «Две ставки крупно»), иначе у футбола — примерные по макету
   const odds = (m: Match) => {
     const vals = (m.odds ?? '').split('/').map((x) => x.trim()).filter(Boolean);
     if (vals.length === 2) return add('odds', 8, { odds: `${vals[0]} / — / ${vals[1]}` });
     if (vals.length) return add('odds', 0, { odds: m.odds ?? '' });
-    if (football) return add('odds', 0, {}, 'design');
-    // бой и теннис: дизайнеры всё равно ставят ряд W1 / W2 — с заглушкой
-    if (!crestsOn) return add('odds', 8, { odds: ODDS2_STUB }, 'design');
-    return null;
+    if (football) return add('odds', stub.oddsV, { odds: stub.odds }, 'design');
+    // хоккей — три исхода, как футбол; остальные (бой, теннис, баскетбол, крикет…) — ряд W1 / W2 с заглушкой:
+    // дизайнеры ставят коэффициенты, даже когда в ТЗ их нет
+    if (sport === 'hockey') return add('odds', 0, {}, 'design');
+    return add('odds', 8, { odds: ODDS2_STUB }, 'design');
   };
   // «Рекомендуем» из ТЗ; без него у футбола — по макету, у остальных — нейтральная заглушка, как у дизайнеров
   const recodds = (m: Match) => (m.pick || m.coef
     ? add('recodds', 1, { ...(m.pick && { pick: m.pick }), ...(m.coef && { coef: m.coef }) })
-    : football ? add('recodds', 1, {}, 'design') : add('recodds', 5, { pick: REC_STUB, coef: 'XXX' }, 'design'));
+    : football ? add('recodds', stub.recV, { pick: stub.pick(m.team1), coef: stub.coef, suffix: stub.suffix }, 'design') : add('recodds', 5, { pick: REC_STUB, coef: 'XXX' }, 'design'));
 
   // варианты шапки (финалисты не известны): в письме — первый вариант, остальные — заметкой дизайнеру
   const variants = brief.headerVariants && brief.matches.length > 1;
@@ -318,7 +365,7 @@ export function planFromBrief(brief: Brief, clientId: string): PlanDoc {
         break;
       case 'facts':
         // список фактов нумеруется (вариант «Нумерованный список»): абзацы — пункты без выделенного начала
-        add('facts', s.details ? 2 : 1, { title: s.title, rows: itemsValue(s.details ? s.rows : s.rows.map((r) => (r.t === 'text' ? { t: 'fact', lead: '', text: r.text } : r))) });
+        add('facts', s.details ? 5 : 1, { title: s.title, rows: itemsValue(s.details ? s.rows : s.rows.map((r) => (r.t === 'text' ? { t: 'fact', lead: '', text: r.text } : r))) });
         break;
     }
   };
@@ -341,8 +388,8 @@ export function planFromBrief(brief: Brief, clientId: string): PlanDoc {
       notes.push(`Блоки матчей ${others.length + 1}–${want} — рыба (копия последнего матча): клиент заменит или удалит лишние`);
       while (others.length < want) others.push(last);
     }
-    // с трёх матчей набор у следующих короче — одна кнопка после «Рекомендуем»
-    const short = others.length >= 2;
+    // с трёх матчей набор у следующих короче — одна кнопка после «Рекомендуем»; у 22Bet — всегда
+    const short = others.length >= 2 || clientId === '22bet';
     for (const m of others) {
       add('inner', 0, { image: '', teamsOn: true, crestsOn, ...teamData(m) });
       odds(m);
@@ -388,9 +435,9 @@ const FOOTER_KEYS = ['logoLink', 'manager', 'managerEmail', 'hours', 'supportEma
 export function originOf(b: Block): Origin {
   const d = b.data;
   if (fishText(b)) return 'fish';
-  if (b.type === 'odds' && (isDefault(b, ['odds']) || d.odds === ODDS2_STUB)) return 'design';
+  if (b.type === 'odds' && (isDefault(b, ['odds']) || STUB_ODDS.has(String(d.odds ?? '')))) return 'design';
   if (b.type === 'text' && d.title === SLOTS_TITLE && !d.text) return 'design';
-  if (b.type === 'recodds' && (isDefault(b, ['pick', 'coef']) || b.data.coef === 'XXX')) return 'design';
+  if (b.type === 'recodds' && (isDefault(b, ['pick', 'coef']) || d.coef === 'XXX' || (STUB_PICK.test(String(d.pick ?? '')) && STUB_COEF.has(String(d.coef ?? ''))))) return 'design';
   if (b.type === 'cta' && DESIGN_CTA.has(String(d.text ?? ''))) return 'design';
   if (b.type === 'footer' && b.v === 0 && isDefault(b, FOOTER_KEYS)) return 'design';
   return 'tz';

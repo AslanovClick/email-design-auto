@@ -118,6 +118,25 @@ const MODE_CSS: Record<RasterMode, string> = {
 // побайтно одинаково и становятся одним файлом.
 const snap = (r: Rect): Rect => ({ x: Math.round(r.x), y: Math.round(r.y), w: Math.max(1, Math.round(r.w)), h: Math.max(1, Math.round(r.h)) });
 
+/**
+ * В снимке остаётся только блок элемента — ровно там, где он стоит на странице; остальные блоки не рисуются.
+ * Иначе раскладка выше расходится со страницей: на экране с масштабом 125% Chrome округляет рамки до пикселей
+ * экрана (2px → 1.6px), а в SVG-снимке они целые, и сдвиг копится по письму — низ кнопок футера срезался.
+ */
+function isolateBlock(el: Element, clone: HTMLElement, f: Frame) {
+  const blk = el.closest('.em > .em-blk');
+  if (!blk) return;
+  const i = [...f.em.children].indexOf(blk);
+  const r = relRect(blk, f);
+  clone.style.height = `${f.emRect.height}px`;
+  // узлы из документа iframe: instanceof HTMLElement основного окна для них ложен
+  ([...clone.children] as HTMLElement[]).forEach((c, j) => {
+    if (!c.classList.contains('em-blk')) return;
+    if (j === i) Object.assign(c.style, { position: 'absolute', left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, margin: '0' });
+    else c.style.display = 'none';
+  });
+}
+
 async function draw(el: Element, f: Frame, mode: RasterMode, scale: number, rect: Rect, backdrop?: string) {
   const { w, h } = rect;
   el.setAttribute('data-rt', '');
@@ -125,6 +144,7 @@ async function draw(el: Element, f: Frame, mode: RasterMode, scale: number, rect
   el.removeAttribute('data-rt');
   // чужие картинки не тащим в SVG — размеры у них заморожены, раскладка не съедет
   for (const img of clone.querySelectorAll('img')) if (!img.closest('[data-rt]')) img.removeAttribute('src');
+  isolateBlock(el, clone, f);
   const html = await inlineAssets(new XMLSerializer().serializeToString(clone));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="${rect.x} ${rect.y} ${w} ${h}">`
     + (backdrop ? `<rect x="${rect.x}" y="${rect.y}" width="${w}" height="${h}" fill="${backdrop}"/>` : '')

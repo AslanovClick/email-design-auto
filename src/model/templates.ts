@@ -27,6 +27,9 @@ const league = (id: string, title: string, text: string): BlockData => {
   return { league: l.name, leagueLogo: l.file, leagueLogoLight: l.fileOnLight ?? '', title, text, cta: 'get bonus', caps: false };
 };
 
+// палитра промо-серии GranaWin: тёмно-фиолетовый фон, мятный акцент
+const PROMO_THEME = { bg: '#150c36', card: '#221452', accent: '#00ffad', text: '#ffffff' };
+
 const SLOT_TEXT ='Провайдер: BGaming · 243 линии · Hold and Win · Bonus Game · Джекпоты';
 
 export const TEMPLATES: Template[] = [
@@ -302,6 +305,104 @@ export const TEMPLATES: Template[] = [
       ['hero', 0, heroPic('vip-letter-hero.png')],
       ['text', 0, text('Hello,', 'Imagine a world where every week brings a little surprise — and one of them is already waiting for you. Hit me a message, and I will make sure it gets unwrapped.\n\nAs your VIP manager, I am always here to make your time with us brighter.')],
       ['footer', 1, { manager: 'Remi', managerEmail: 'remi@22bet.com', hours: 'Working hours from Monday to Friday 09:00 - 17:00 GMT' }],
+    ],
+  },
+
+  // ---- промо-серия по макетам GranaWin (docs/design-rules.md, раздел 6): шапка без текста → оффер → кнопка →
+  // приветствие → кнопка → шаги → кнопка → сноска; суммы — живым текстом, не на картинке
+  {
+    id: 'promo-first-deposit', name: 'Бонус на первый депозит', tag: 'Promo',
+    theme: PROMO_THEME,
+    blocks: [
+      ['hero', 0, heroPic('reload-hero.png')],
+      ['text', 4, { kicker: '', offer: '50% бонус до 100 EUR', tagline: '+ 50 фриспинов' }],
+      ['cta', 9, btn('Получить бонус')],
+      ['text', 0, text('Привет!', FISH_TEXT)],
+      ['cta', 9, btn('Получить бонус')],
+      ['text', 1, text('Как активировать бонус:', '')],
+      ['bullets', 3, { steps: items([
+        { image: T('reload-step1.png'), text: 'Войдите в свой аккаунт' },
+        { image: T('reload-step2.png'), text: 'Выберите бонус /казино/ в кассе' },
+        { image: T('reload-step3.png'), text: 'Пополните счёт на сумму от /20 EUR/' },
+        { image: T('reload-step4.png'), text: 'Бонус и фриспины /ваши!/' },
+      ]) }],
+      ['cta', 9, btn('Забрать бонус')],
+      ['text', 3, { note: 'Обратите внимание!', text: 'Подробные правила бонуса — на странице акции.' }],
+      ['separator', 1],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'promo-weekly-timer', name: 'Акция недели с таймером', tag: 'Promo',
+    theme: PROMO_THEME,
+    blocks: [
+      ['hero', 0, heroPic('promo-hero.png')],
+      ['text', 4, { kicker: 'Бонус среды', offer: '50% бонус', tagline: 'до 50 EUR + 50 фриспинов' }],
+      ['cta', 2, btn('Активировать')],
+      ['text', 0, text('Привет!', FISH_TEXT)],
+      ['cta', 2, btn('Активировать')],
+      ['text', 1, text('Как активировать бонус:', '')],
+      ['bullets', 3, { steps: items([
+        { image: T('casino2-step1.png'), text: 'Выберите бонус /Midweek Boost/ в кассе' },
+        { image: T('casino2-step2.png'), text: 'Пополните счёт на сумму от /20 EUR/' },
+        { image: T('casino2-step3.png'), text: 'Бонус и фриспины начислятся /сразу/' },
+      ]) }],
+      ['cta', 2, btn('Получить бонус')],
+      // таймер у акции с дедлайном — в самом конце, перед футером
+      ['timer', 0, { title: 'Акция закончится через:' }],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'promo-unlimited', name: 'Бонус на каждый депозит', tag: 'Promo',
+    theme: PROMO_THEME,
+    blocks: [
+      ['hero', 0, heroPic('casino2-hero.png')],
+      ['text', 4, { kicker: '', offer: 'Безлимитный бонус', tagline: 'на каждый депозит' }],
+      ['cta', 9, btn('Получить бонус')],
+      ['text', 0, text('Привет!', FISH_TEXT)],
+      ['separator', 1],
+      ['text', 1, text('Уровни бонуса:', '')],
+      ['bullets', 2, { items: items([
+        { title: 'Мин. депозит: 30 EUR', text: '30 фриспинов, ставка 0.2 EUR' },
+        { title: 'Мин. депозит: 60 EUR', text: '60 фриспинов, ставка 0.2 EUR' },
+        { title: 'Мин. депозит: 120 EUR', text: '100 фриспинов, ставка 0.3 EUR' },
+        { title: 'Мин. депозит: 250 EUR', text: '150 фриспинов, ставка 0.5 EUR' },
+      ]) }],
+      ['cta', 9, btn('Сделать депозит')],
+      ['text', 1, text('Как активировать бонус:', '')],
+      ['bullets', 3, { steps: items([
+        { image: T('reload-step2.png'), text: 'Выберите бонус в кассе' },
+        { image: T('reload-step3.png'), text: 'Пополните счёт на сумму уровня' },
+        { image: T('reload-step4.png'), text: 'Фриспины начислятся /автоматически/' },
+      ]) }],
+      ['cta', 9, btn('Получить бонус')],
+      ['text', 3, { note: 'Обратите внимание!', text: 'Подробные правила бонуса — на странице акции.' }],
+      ['separator', 1],
+      ['footer', 0],
+    ],
+  },
+
+  {
+    id: 'promo-app', name: 'Приглашение в приложение', tag: 'Promo',
+    theme: PROMO_THEME,
+    blocks: [
+      ['hero', 0, heroPic('promo-hero.png')],
+      ['text', 4, { kicker: 'Максимум удобства', offer: '+ 10 фриспинов', tagline: 'за установку приложения' }],
+      ['cta', 9, btn('Скачать приложение')],
+      ['text', 0, text('Привет!', FISH_TEXT)],
+      ['text', 1, text('Зачем приложение?', '')],
+      ['bullets', 2, { items: items([
+        { title: 'Вход в один клик', text: 'без браузера и паролей' },
+        { title: 'Уведомления', text: 'о бонусах и турнирах' },
+        { title: 'Быстрые депозиты', text: 'и выводы' },
+        { title: 'Эксклюзивные акции', text: 'только в приложении' },
+      ]) }],
+      ['text', 0, text('', 'Установите приложение и заберите фриспины уже сегодня.')],
+      ['cta', 9, btn('Установить приложение')],
+      ['footer', 0],
     ],
   },
 ];

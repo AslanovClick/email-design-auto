@@ -149,6 +149,10 @@ export const EMAIL_CSS = `
 .em .e-od.o11 .lbl span { font-size: 14px; color: var(--acc); text-transform: uppercase; width: 33%; text-align: center; }
 .em .e-od.o11 .num { border-top: 1px solid var(--acc); padding-top: 4px; }
 .em .e-od.o11 .num b { width: 33%; text-align: center; font-size: 36px; }
+/* ряды в рамке с разделителями: строка делится на равные части, кэф — по центру своей части */
+.em .e-od.o1, .em .e-od.o4, .em .e-od.o6, .em .e-od.o7 { gap: 0; }
+.em .e-od.o1 .col, .em .e-od.o6 .col { flex: 1 1 0; min-width: 0; }
+.em .e-od.o4 .c, .em .e-od.o7 .c { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; align-items: baseline; gap: 6px; white-space: nowrap; }
 
 /* кнопки ([cta_button] Button) — заливка из акцента, но в диапазоне, где текст читается (см. buttonVars) */
 .em .e-cta { display: flex; align-items: center; justify-content: center; width: 100%; height: 84px; margin: 0 auto; position: relative;
@@ -362,6 +366,10 @@ export const EMAIL_CSS = `
 .em .e-fx .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .em .e-fx .n { color: var(--acc); font-weight: 700; }
 .em .e-fx .row.r-text, .em .e-fx .row.r-fact { display: block; }
+/* номер факта — в строке с текстом (у строк статистики .n — колонка с цифрой) */
+.em .e-fx .r-fact .n { display: inline; min-width: 0; }
+/* пункты фактов — по левому краю, как у дизайнеров; заголовок блока остаётся по центру */
+.em .e-fx .row.r-fact { text-align: left; }
 .em .e-fx .row.r-h2h { flex-direction: column; gap: 10px; }
 .em .e-fx p { margin: 0; font-size: 17px; line-height: 1.4; }
 .em .e-fx .n { min-width: 90px; display: flex; flex-direction: column; align-items: center; }

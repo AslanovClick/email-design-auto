@@ -161,7 +161,7 @@ const LABELS: [Label, string[]][] = [
   ['teams', ['команды', 'teams', 'матч', 'match', 'боксеры', 'бойцы', 'соперники', 'теннисисты', 'fighters', 'boxers', 'бой', 'fight']],
   ['players', ['игроки', 'players', 'игрокидлякартинки']],
   ['facts', ['факты', 'фактыматча', 'фактыбоя', 'фактыпоединка', 'facts', 'matchfacts', 'fightfacts', 'интересныефакты']],
-  ['details', ['деталиматча', 'статистика', 'matchdetails', 'stats', 'details']],
+  ['details', ['детали', 'деталиматча', 'статистика', 'matchdetails', 'stats', 'details']],
   ['text', ['text', 'текст', 'bodytext', 'основнойтекст']],
   ['top', ['image', 'картинка', 'баннер', 'hero', 'шапка', 'banner']],
   ['offer', ['mailertop', 'topmailer', 'оффер', 'offer']],
@@ -225,12 +225,32 @@ function labeledCard(label: string, value: string): Item {
   return { title: [title + (before ? `: ${before}` : ''), extra].filter(Boolean).join(' '), big: m[0].replace(/\s+/g, ' '), sub: after, text: '' };
 }
 
-/** Строки «Детали матча»: цифры команд, «5 последних встреч» с тремя значениями, абзацы. */
+/** «3 победы 1 ничья 1 поражение» (в любом порядке) → «В / П / Н», как поля строки формы. */
+function formSide(t: string): string | null {
+  const got: Record<string, string> = {};
+  for (const m of t.matchAll(/(\d+)\s+(\p{L}+)/gu)) {
+    const k = /^(побед|win)/i.test(m[2]) ? 'w' : /^(пораж|loss|lose)/i.test(m[2]) ? 'l' : /^(нич|draw)/i.test(m[2]) ? 'd' : '';
+    if (k) got[k] = m[1];
+  }
+  return got.w && got.l && got.d ? `${got.w} / ${got.l} / ${got.d}` : null;
+}
+
+const FORM_SIDE = String.raw`\d+\s+\p{L}+\s+\d+\s+\p{L}+\s+\d+\s+\p{L}+`;
+const FORM_LINE = new RegExp(String.raw`^(${FORM_SIDE})\s+(.+?)\s+(${FORM_SIDE})$`, 'u');
+
+/** Строки «Детали матча»: цифры команд, форма «В / П / Н», «5 последних встреч» с тремя значениями, абзацы. */
 function detailRows(lines: string[]): Item[] {
   const rows: Item[] = [];
   const NUM = /^[\d.,:%+\-–]+$/;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
+    // «0 побед 3 ничьи 2 поражения Динамика 5 последних матчей 3 победы 1 ничья 1 поражение»
+    const form = FORM_LINE.exec(l);
+    const fl = form && formSide(form[1]), fr = form && formSide(form[3]);
+    if (form && fl && fr) {
+      rows.push({ t: 'form', l: fl, label: form[2], sub: '', r: fr });
+      continue;
+    }
     const stat = /^(\S{1,7})\s+(.+?)\s+(\S{1,7})$/.exec(l);
     if (stat && NUM.test(stat[1]) && NUM.test(stat[3]) && /\p{L}/u.test(stat[2])) {
       rows.push({ t: 'stat', l: stat[1], label: stat[2], r: stat[3], ls: '', rs: '' });
@@ -381,7 +401,7 @@ export function parseBrief(raw: string): Brief {
           continue;
         }
         case 'players': { const m = curMatch(); if (m) m.players = v; else b.notes.push(`Игроки: ${v}`); continue; }
-        case 'facts': setMode('facts', /факт/i.test(lm[1]) && norm(lm[1]) !== 'факты' ? `${lm[1].trim()}:` : 'Факты матча:'); if (v) block.push(v); continue;
+        case 'facts': setMode('facts', /факт/i.test(lm[1]) ? `${lm[1].trim()}:` : 'Факты:'); if (v) block.push(v); continue;
         case 'details': setMode('details', `${lm[1].trim()}:`); if (v) block.push(v); continue;
         case 'text': setMode('text'); if (v) addPara(v, true); continue;
         case 'top': setMode('top'); if (v) block.push(v); continue;

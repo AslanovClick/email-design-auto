@@ -47,13 +47,15 @@ for (const f of readdirSync(DIR).filter((f) => /^\d\d-.*\.txt$/.test(f)).sort())
   if (only && !only.includes(id)) continue;
   const want = expected[id]?.split(/\s+/).filter(Boolean);
   const answer = new URL(`answers/${f.replace(/\.txt$/, '.json')}`, DIR);
-  if (!want || !existsSync(answer)) { console.log(`${id}  — нет эталона или ответа ИИ`); continue; }
+  if (!existsSync(answer)) { console.log(`${id}  — нет ответа ИИ`); continue; }
   const text = cleanBrief(readFileSync(new URL(f, DIR), 'utf8'));
   const { brief } = validateBrief(JSON.parse(JSON.parse(readFileSync(answer, 'utf8')).content));
   fillFromRules(brief, parseBrief(text));
   const plan = planFromBrief(brief, brief.client ?? '20bet');
   writeFileSync(new URL(`ours/${f}`, DIR), planToText(plan));
   const got = plan.blocks.map((p) => `${p.block.type}/${p.block.v}`);
+  // эталона ещё нет — только наш план (ours/), без оценки
+  if (!want) { console.log(`${id}    —  ${(brief.client ?? '?').padEnd(9)} ${got.join(' ')}`); continue; }
   const { len, missing, extra } = lcs(want, got);
   const score = (2 * len) / (want.length + got.length);
   sum += score; n++;

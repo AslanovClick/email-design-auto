@@ -28,6 +28,17 @@ export default mergeConfig(
             browser: { enabled: true, headless: true, provider: playwright(), instances: [{ browser: 'chromium' }] },
           },
         },
+        {
+          extends: true,
+          optimizeDeps: { include: ['idb-keyval'] },
+          // снимки блоков на экране с масштабом 125%: Chrome округляет рамки до пикселей экрана, снимок — нет
+          test: {
+            name: 'browser-125',
+            include: ['src/email/plan/raster.browser.test.ts'],
+            testTimeout: 60_000,
+            browser: { enabled: true, headless: true, provider: playwright({ contextOptions: { deviceScaleFactor: 1.25 } }), instances: [{ browser: 'chromium' }] },
+          },
+        },
       ],
     },
   }),

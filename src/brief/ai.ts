@@ -53,6 +53,15 @@ export function fillFromRules(brief: Brief, rules: Brief) {
   if (rules.headerVariants) brief.headerVariants = rules.headerVariants;
   if (rules.matchBlocks) brief.matchBlocks = rules.matchBlocks;
   if (brief.matches.length && !brief.sport) brief.sport = rules.sport ?? detectSport(`${brief.league} ${brief.title}`) ?? 'football';
+  // факты: заголовок раздела модель иногда теряет; форму В / П / Н путает с порядком ТЗ (победы / ничьи / поражения)
+  const ruleFacts = rules.sections.filter((s) => s.k === 'facts');
+  brief.sections.filter((s) => s.k === 'facts').forEach((s, i) => {
+    const r = ruleFacts[i];
+    if (!r || r.k !== 'facts' || s.k !== 'facts') return;
+    if (!s.title && r.title) s.title = r.title;
+    const forms = r.rows.filter((x) => x.t === 'form');
+    s.rows.filter((x) => x.t === 'form').forEach((x, j) => { if (forms[j]) Object.assign(x, { l: forms[j].l, r: forms[j].r }); });
+  });
   const ruleSlots = rules.sections.flatMap((s) => (s.k === 'slots' ? s.slots : []));
   for (const s of brief.sections) {
     if (s.k !== 'slots') continue;

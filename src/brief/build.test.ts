@@ -193,6 +193,52 @@ test('футбол — как раньше: примерные коэффици�
   expect(p.name).toBe('Spain – England');
 });
 
+test('факт «Заголовок. Текст»: если ИИ повторил заголовок в тексте — в тексте он не дублируется', () => {
+  const rows = [{ t: 'fact', lead: 'Серия побед.', text: 'Серия побед. Пять матчей без поражений.' }, { t: 'fact', lead: 'Дома.', text: 'В гостях слабее.' }];
+  const p = planFromBrief({ ...base, matches: [M('Team A', 'Team B')], sections: [{ k: 'facts', title: 'Факты:', details: false, rows }] }, 'vave');
+  const facts = p.blocks.find((x) => x.block.type === 'facts')!.block;
+  expect(JSON.parse(String(facts.data.rows))).toEqual([
+    { t: 'fact', lead: 'Серия побед.', text: 'Пять матчей без поражений.' },
+    { t: 'fact', lead: 'Дома.', text: 'В гостях слабее.' },
+  ]);
+});
+
+test('«Детали»: «Строки в рамках», заголовок «Детали матча:», «Разница голов X:Y» — строкой цифр, ничьи — посередине', () => {
+  const rows: Record<string, string>[] = [
+    { t: 'stat', l: '16', label: 'Место в лиге', r: '3', ls: '', rs: '' },
+    { t: 'h2h', title: '5 последних личных встреч:', vals: '3 / 2 / 0', labels: 'победы A / победы B / ничьи' },
+    { t: 'text', text: 'Разница голов 10:5' },
+  ];
+  const p = planFromBrief({ ...base, matches: [M('Team A', 'Team B')], sections: [{ k: 'facts', title: 'Детали:', details: true, rows }] }, 'granawin');
+  const facts = p.blocks.find((x) => x.block.type === 'facts')!.block;
+  expect(facts.v).toBe(5);
+  expect(facts.data.title).toBe('Детали матча:');
+  expect(JSON.parse(String(facts.data.rows)).slice(1)).toEqual([
+    { t: 'h2h', title: '5 последних личных встреч:', vals: '3 / 0 / 2', labels: 'победы A / ничьи / победы B' },
+    { t: 'stat', l: '10', label: 'Разница голов', r: '5', ls: '', rs: '' },
+  ]);
+});
+
+test('список фактов без заголовка в ТЗ — «Факты:», как у дизайнеров', () => {
+  const p = planFromBrief({ ...base, matches: [M('Team A', 'Team B')], sections: [{ k: 'facts', title: '', details: false, rows: [{ t: 'text', text: 'Пять побед подряд.' }] }] }, 'vave');
+  expect(p.blocks.find((x) => x.block.type === 'facts')!.block.data.title).toBe('Факты:');
+});
+
+test('баскетбол и крикет без кэфов в ТЗ — ряд W1 / W2 с заглушкой; хоккей — три исхода', () => {
+  for (const sport of ['basketball', 'cricket'] as const) {
+    const p = planFromBrief({ ...base, sport, matches: [M('Team A', 'Team B')] }, '22bet');
+    expect(p.blocks[1].block).toMatchObject({ type: 'odds', v: 8, data: expect.objectContaining({ odds: '7.77 / — / 7.77' }) });
+  }
+  const h = planFromBrief({ ...base, sport: 'hockey', matches: [M('Team A', 'Team B')] }, '22bet');
+  expect(h.blocks[1].block).toMatchObject({ type: 'odds', v: 0 });
+});
+
+test('22Bet: дайджест и на 2 матча — короткий набор второго матча (без кнопки после кэфов)', () => {
+  const two = { ...base, league: 'Serie A', matches: [M('Team A', 'Team B'), M('Team C', 'Team D')] };
+  expect(seq(planFromBrief(two, '22bet'))).toBe('hero odds cta text recodds cta inner odds text recodds cta footer');
+  expect(seq(planFromBrief(two, 'planbet'))).toBe('hero odds cta text recodds cta inner odds cta text recodds cta footer');
+});
+
 // ---------- правила по парам «ТЗ → макет дизайнера» (docs/design-rules.md)
 
 const M = (team1: string, team2: string) => ({ date: '13.12', team1, team2, players: '' });
@@ -290,4 +336,32 @@ test('VIP: почта менеджера с доменом другого кли
 
 test('выделение: ник с точкой — целиком', () => {
   expect(accentStep('игрок q.w***. Поставил 100 CZK')).toBe('игрок /q.w***/. Поставил /100 CZK/');
+});
+
+test('«Детали»: форма без названия, но с подписью — подпись становится названием (у дизайнеров одна надпись в 2 строки)', () => {
+  const rows = [{ t: 'form', l: '0 / 2 / 3', label: '', sub: 'Динамика 5 последних матчей', r: '3 / 1 / 1' }];
+  const p = planFromBrief({ ...base, matches: [M('Team A', 'Team B')], sections: [{ k: 'facts', title: 'Детали:', details: true, rows }] }, 'granawin');
+  const facts = p.blocks.find((x) => x.block.type === 'facts')!.block;
+  expect(JSON.parse(String(facts.data.rows))).toEqual([{ t: 'form', l: '0 / 2 / 3', label: 'Динамика 5 последних матчей', sub: '', r: '3 / 1 / 1' }]);
+});
+
+test('футбол без кэфов и ставки в ТЗ — заглушки по шаблону дизайнеров клиента', () => {
+  const stub = (client: string) => {
+    const p = planFromBrief({ ...base, matches: [M('Team A', 'Team B')] }, client);
+    const o = p.blocks.find((x) => x.block.type === 'odds')!, r = p.blocks.find((x) => x.block.type === 'recodds')!;
+    expect([o.origin, originOf(o.block), r.origin, originOf(r.block)]).toEqual(['design', 'design', 'design', 'design']);
+    return [o.block.v, o.block.data.odds, r.block.v, r.block.data.pick, r.block.data.coef, r.block.data.suffix ?? ''];
+  };
+  expect(stub('granawin')).toEqual([2, '2.22 / 1.11 / 2.22', 5, 'Победа Team A', 'XXX', '']);
+  expect(stub('vave')).toEqual([4, '2.8 / 4.0 / 1.3', 5, 'Фора Team A (0)', 'XXX', 'в линии {{brand}}.']);
+  expect(stub('betlabel')).toEqual([6, '2.8 / 4.0 / 1.3', 5, 'Фора Team A (0)', 'XXX', '']);
+  expect(stub('planbet')).toEqual([4, '2.8 / 4.0 / 1.3', 5, 'Фора Team A (0)', 'XXX', '']);
+  expect(stub('22bet')).toEqual([2, '2.22 / 1.11 / 2.22', 2, 'Рекомендуем ставку: ТБ4.3+ Обе забьют', '4.8', '']);
+  expect(stub('20bet')).toEqual([6, '2.22 / 1.11 / 2.22', 6, 'Фора Team A (0)', 'XXX', '']);
+  expect(stub('ivibet')).toEqual([11, '2.22 / 1.11 / 2.22', 4, 'Рекомендуем ставку: ТБ4.3+ Обе забьют', '7.77', '']);
+});
+
+test('заглушка «Рекомендуем» в дайджесте — с командой своего матча', () => {
+  const p = planFromBrief({ ...base, matches: [M('Team A', 'Team B'), M('Team C', 'Team D')] }, 'granawin');
+  expect(p.blocks.filter((x) => x.block.type === 'recodds').map((x) => x.block.data.pick)).toEqual(['Победа Team A', 'Победа Team C']);
 });

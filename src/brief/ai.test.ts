@@ -58,3 +58,14 @@ test('вид спорта, который ИИ не указал, — по сл�
   const r = await requestBrief('Турнир: WBA Super Heavyweight\nБоксеры: Tyson Fury - Anthony Joshua', URL_);
   expect(r.brief.sport).toBe('boxing');
 });
+
+test('заголовок фактов, который ИИ пропустил, и порядок формы В / П / Н — из ТЗ по правилам', async () => {
+  mockFetch(200, { ok: true, model: 'm', brief: { client: 'vave', kind: 'sport', subject: 'Т', preheader: 'П', matches: [{ team1: 'Team A', team2: 'Team B' }], sections: [
+    { k: 'facts', title: '', details: false, rows: [{ t: 'fact', lead: '', text: 'Пять побед подряд.' }] },
+    { k: 'facts', title: 'Детали:', details: true, rows: [{ t: 'form', l: '0 / 3 / 2', label: 'Динамика 5 последних матчей', sub: '', r: '3 / 1 / 1' }] },
+  ] } });
+  const tz = 'Команды: Team A - Team B\nФакты:\n1. Пять побед подряд.\nДетали:\n0 побед 3 ничьи 2 поражения Динамика 5 последних матчей 3 победы 1 ничья 1 поражение';
+  const r = await requestBrief(tz, URL_);
+  expect(r.brief.sections[0]).toMatchObject({ k: 'facts', title: 'Факты:' });
+  expect(r.brief.sections[1]).toMatchObject({ k: 'facts', rows: [{ t: 'form', l: '0 / 2 / 3', r: '3 / 1 / 1' }] });
+});
